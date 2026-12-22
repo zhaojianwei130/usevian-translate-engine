@@ -1,8 +1,8 @@
-import dispatch from "../../schema/dispatch.schema.json";
-import done from "../../schema/done.schema.json";
-import failed from "../../schema/failed.schema.json";
-import job from "../../schema/job.schema.json";
-import progress from "../../schema/progress.schema.json";
+import dispatch from "../../schema/dispatch.schema.json" with { type: "json" };
+import done from "../../schema/done.schema.json" with { type: "json" };
+import failed from "../../schema/failed.schema.json" with { type: "json" };
+import job from "../../schema/job.schema.json" with { type: "json" };
+import progress from "../../schema/progress.schema.json" with { type: "json" };
 
 // 只解释契约用到的关键字。通用校验库多半要在运行时生成代码，Workers 不允许。
 // 遇到不认识的关键字直接报错，免得契约加了规则而这里悄悄放过。

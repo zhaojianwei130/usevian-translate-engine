@@ -10,6 +10,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "node dev.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "format": "prettier --write .",

@@ -38,6 +38,18 @@ boot 启动容器 → download 取输入 → execute 开始 → poll 查询 → 
 
 `wrangler.jsonc` 的顶层是 dev，预发和生产要写 `--env staging`、`--env production`。
 
+## 本机联调
+
+`pnpm dev` 用真正的宿主代码在本机跑作业，只把容器、存储和队列换成 docker、内存和一个 HTTP 端口。先在仓库根目录构建镜像 `usevian-translate-engine:dev`。
+
+```sh
+SYSTEM_ORIGIN=http://127.0.0.1:8797 pnpm dev
+# 相当于队列里来了一条派发消息
+curl -H 'content-type: application/json' -d '{"contract":1,"tenant_id":"…","job_id":"…"}' http://127.0.0.1:8799/
+```
+
+`ENGINE_KEY` 默认是 `local-dev-only`，`MAX_CONCURRENT` 默认 1。和正式环境有两点不同：本机要映射端口，容器没有断网；进程重启后进行中的作业不会接着做。只用可公开的样本。
+
 ## 检查
 
 ```sh
