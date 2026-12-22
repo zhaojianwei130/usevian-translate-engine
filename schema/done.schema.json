@@ -203,6 +203,10 @@
           "description": "文字层里非空白字符的个数",
           "type": "integer",
           "minimum": 0
+        },
+        "from_word": {
+          "description": "文件属性写明由 Word 或 WPS 文字导出。旧版引擎不报，没有这一项按不知道处理",
+          "type": "boolean"
         }
       }
     }

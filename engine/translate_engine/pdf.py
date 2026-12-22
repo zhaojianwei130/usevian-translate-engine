@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
@@ -16,6 +17,14 @@ SCAN_MIN_IMAGE_AREA = 0.5
 # 扫描页超过这个比例，整份按扫描件处理
 SCAN_MIN_PAGES = 0.8
 MAX_PAGES = 500
+
+# 文字处理软件导出时写进文件属性的名字：Word 各平台、Acrobat 的 Word 插件、WPS、LibreOffice。
+# 单独一个 Word 是 macOS 版 Word 的写法，要整个相等，免得认进 WordPress 之类。
+_WORD = re.compile(
+    r"microsoft\W{0,3}(?:office\W{1,3})?word\b|pdfmaker\b.*\bfor word\b|^word$"
+    r"|\bwps\s*(?:writer|文字)|^writer$",
+    re.I,
+)
 
 
 def open_pdf(path: str | Path) -> pymupdf.Document:
@@ -51,6 +60,11 @@ def is_scanned_document(doc: pymupdf.Document) -> bool:
     return scanned >= doc.page_count * SCAN_MIN_PAGES
 
 
+def is_from_word(metadata: dict) -> bool:
+    """只看文件属性里的创建软件，标题、作者不看：那是文件内容，也可能碰巧写着 Word。"""
+    return any(_WORD.search((metadata.get(k) or "").strip()) for k in ("creator", "producer"))
+
+
 def probe(path: str | Path) -> dict:
     """契约里 done.probe 的内容。"""
     with open_pdf(path) as doc:
@@ -72,6 +86,7 @@ def probe(path: str | Path) -> dict:
             },
             "scanned_pages": scanned,
             "char_count": total,
+            "from_word": is_from_word(doc.metadata),
         }
 
 

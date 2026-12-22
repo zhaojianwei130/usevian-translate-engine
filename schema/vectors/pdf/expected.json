@@ -21,7 +21,8 @@
             "copy": true
           },
           "scanned_pages": 0,
-          "char_count": 469
+          "char_count": 469,
+          "from_word": false
         }
       },
       "extract": {
@@ -130,7 +131,8 @@
             "copy": true
           },
           "scanned_pages": 0,
-          "char_count": 222
+          "char_count": 222,
+          "from_word": false
         }
       },
       "extract": {
@@ -202,7 +204,8 @@
             "copy": true
           },
           "scanned_pages": 0,
-          "char_count": 237
+          "char_count": 237,
+          "from_word": false
         }
       },
       "extract": {
@@ -394,7 +397,8 @@
             "copy": true
           },
           "scanned_pages": 0,
-          "char_count": 1968
+          "char_count": 1968,
+          "from_word": false
         }
       },
       "extract": {
@@ -594,7 +598,8 @@
             "copy": true
           },
           "scanned_pages": 0,
-          "char_count": 845
+          "char_count": 845,
+          "from_word": false
         }
       },
       "extract": {
@@ -726,7 +731,8 @@
             "copy": true
           },
           "scanned_pages": 0,
-          "char_count": 95
+          "char_count": 95,
+          "from_word": false
         }
       },
       "extract": {
@@ -790,7 +796,8 @@
             "copy": true
           },
           "scanned_pages": 1,
-          "char_count": 0
+          "char_count": 0,
+          "from_word": false
         }
       },
       "extract": {
@@ -823,7 +830,8 @@
             "copy": false
           },
           "scanned_pages": 0,
-          "char_count": 46
+          "char_count": 46,
+          "from_word": false
         }
       },
       "extract": {

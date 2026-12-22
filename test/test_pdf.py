@@ -6,6 +6,7 @@ import pytest
 from translate_engine.model import EngineError
 from translate_engine.pdf import (
     chunk_ranges,
+    is_from_word,
     make_dual,
     merge,
     open_pdf,
@@ -48,6 +49,39 @@ def test_整页图片算扫描页_有文字的不算(make_pdf, tmp_path):
         page.insert_image(page.rect, pixmap=pix)
         d.save(tmp_path / "scan.pdf")
     assert probe(tmp_path / "scan.pdf")["scanned_pages"] == 1
+
+
+@pytest.mark.parametrize(
+    ("creator", "producer", "want"),
+    [
+        ("Microsoft® Word 2019", "Microsoft® Word 2019", True),
+        ("Microsoft Office Word 2007", "", True),
+        ("Microsoft Word", "macOS Version 14.1 Quartz PDFContext", True),
+        ("Word", "macOS Version 14.1 Quartz PDFContext", True),
+        ("Acrobat PDFMaker 11 for Word", "Adobe PDF Library 11.0", True),
+        ("WPS 文字", "", True),
+        ("Writer", "LibreOffice 7.4", True),
+        ("LaTeX with hyperref", "pdfTeX-1.40.25", False),
+        ("Microsoft® Excel® 2019", "Microsoft® Excel® 2019", False),
+        ("Acrobat PDFMaker 11 for PowerPoint", "Adobe PDF Library 11.0", False),
+        ("WordPress", "mPDF 8.0", False),
+        ("Adobe InDesign 17.0", "Adobe PDF Library 16.0", False),
+        ("", "", False),
+        (None, None, False),
+    ],
+)
+def test_由_Word_导出(creator, producer, want):
+    # 标题里写着 Word 不算
+    meta = {"creator": creator, "producer": producer, "title": "Microsoft Word 使用手册"}
+    assert is_from_word(meta) is want
+
+
+def test_探测带出由_Word_导出(make_pdf, tmp_path):
+    assert probe(make_pdf(1))["from_word"] is False
+    with pymupdf.open(make_pdf(1)) as d:
+        d.set_metadata({"creator": "Microsoft® Word 2019"})
+        d.save(tmp_path / "word.pdf")
+    assert probe(tmp_path / "word.pdf")["from_word"] is True
 
 
 def test_切块边界():
