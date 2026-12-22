@@ -201,5 +201,6 @@ def merge(
         if metadata:
             doc.set_metadata(metadata)
         n = doc.page_count
-        doc.save(str(out), garbage=3, deflate=True)
+        # 每种字体都带一张几百 KB 的宽度表，多块之间还会重复：合并相同的流，对象也压缩
+        doc.save(str(out), garbage=4, deflate=True, use_objstms=1)
         return n

@@ -1,3 +1,5 @@
+import random
+
 import pymupdf
 import pytest
 
@@ -73,6 +75,20 @@ def test_合并时可以跳页(make_pdf, tmp_path):
     assert merge([(make_pdf(5), [0, 2, 3])], out) == 3
     with pymupdf.open(out) as m:
         assert ["Section 1" in m[0].get_text(), "Section 3" in m[1].get_text()] == [True, True]
+
+
+def test_各块重复的资源合并后只存一份(tmp_path):
+    # 每块都各带一套相同的字体；不合并的话，长文件的译文会比原文大好几倍
+    noise = pymupdf.Pixmap(pymupdf.csRGB, 200, 200, random.Random(1).randbytes(120_000), False)
+    parts = []
+    for n in range(4):
+        with pymupdf.open() as d:
+            d.new_page().insert_image((0, 0, 200, 200), pixmap=noise)
+            d.save(tmp_path / f"{n}.pdf")
+        parts.append((tmp_path / f"{n}.pdf", [0]))
+    out = tmp_path / "all.pdf"
+    assert merge(parts, out) == 4
+    assert out.stat().st_size < 1.2 * parts[0][0].stat().st_size
 
 
 @pytest.mark.parametrize("rotation", [90, 180, 270])
