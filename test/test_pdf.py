@@ -48,7 +48,47 @@ def test_整页图片算扫描页_有文字的不算(make_pdf, tmp_path):
         page = d.new_page()
         page.insert_image(page.rect, pixmap=pix)
         d.save(tmp_path / "scan.pdf")
-    assert probe(tmp_path / "scan.pdf")["scanned_pages"] == 1
+    r = probe(tmp_path / "scan.pdf")
+    assert (r["scanned_pages"], r["layered_pages"]) == (1, 0)
+
+
+def _picture(make_pdf):
+    with pymupdf.open(make_pdf(1)) as d:
+        return d[0].get_pixmap(dpi=40)
+
+
+LINE = "Text recognised by another program"
+
+
+def test_识别过的扫描页_文字不可见或压在图下面都认(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "searchable.pdf"
+    with pymupdf.open(make_pdf(1)) as d:
+        invisible = d.new_page()
+        invisible.insert_image(invisible.rect, pixmap=pix)
+        invisible.insert_text((72, 100), LINE, render_mode=3)
+        beneath = d.new_page()
+        beneath.insert_text((72, 100), LINE)
+        beneath.insert_image(beneath.rect, pixmap=pix, overlay=True)
+        d.save(out)
+    r = probe(out)
+    assert (r["page_count"], r["scanned_pages"], r["layered_pages"]) == (3, 0, 2)
+
+
+def test_底图上面有看得见的文字_是普通页(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "poster.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page()
+        page.insert_image(page.rect, pixmap=pix)
+        page.insert_text((72, 100), LINE)
+        # 只有小图、文字不可见的页也不算
+        small = d.new_page()
+        small.insert_image(pymupdf.Rect(72, 200, 172, 300), pixmap=pix)
+        small.insert_text((72, 100), LINE, render_mode=3)
+        d.save(out)
+    r = probe(out)
+    assert (r["scanned_pages"], r["layered_pages"]) == (0, 0)
 
 
 @pytest.mark.parametrize(

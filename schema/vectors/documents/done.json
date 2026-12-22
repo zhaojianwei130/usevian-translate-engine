@@ -62,6 +62,27 @@
       }
     },
     {
+      "name": "探测到带文字层的扫描页",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "kind": "probe",
+        "engine_version": "1.0.0",
+        "duration_ms": 18250,
+        "probe": {
+          "page_count": 3,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 5120,
+          "layered_pages": 3
+        }
+      }
+    },
+    {
       "name": "解析",
       "data": {
         "contract": 1,
@@ -152,6 +173,27 @@
           "scanned_pages": 0,
           "char_count": 5120,
           "from_word": "Microsoft Word"
+        }
+      }
+    },
+    {
+      "name": "带文字层的页数是负数",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "kind": "probe",
+        "engine_version": "1.0.0",
+        "duration_ms": 18250,
+        "probe": {
+          "page_count": 3,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 5120,
+          "layered_pages": -1
         }
       }
     },

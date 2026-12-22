@@ -42,17 +42,39 @@ def open_pdf(path: str | Path) -> pymupdf.Document:
     return doc
 
 
+def _is_page_sized(page: pymupdf.Page, box) -> bool:
+    area = abs(page.rect)
+    return bool(area) and abs(pymupdf.Rect(box) & page.rect) / area >= SCAN_MIN_IMAGE_AREA
+
+
 def _is_scanned(page: pymupdf.Page, chars: int) -> bool:
     if chars >= SCAN_MAX_CHARS:
         return False
-    area = abs(page.rect)
-    if not area:
+    return any(_is_page_sized(page, i["bbox"]) for i in page.get_image_info())
+
+
+def _has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
+    """大图盖住页面，文字都看不见：别的软件识别过的扫描页。
+
+    看不见有两种做法：文字画成不可见，或者先写文字再用图盖住。按普通页排版的话，
+    译文会直接叠在图里的原文上。
+    """
+    if chars < SCAN_MAX_CHARS:
         return False
-    covered = max(
-        (abs(pymupdf.Rect(i["bbox"]) & page.rect) for i in page.get_image_info()),
-        default=0.0,
+    covers = [
+        n
+        for n, (kind, box) in enumerate(page.get_bboxlog())
+        if kind == "fill-image" and _is_page_sized(page, box)
+    ]
+    if not covers:
+        return False
+    visible = sum(
+        not chr(c[0]).isspace()
+        for span in page.get_texttrace()
+        if span["type"] != 3 and span["seqno"] > covers[-1]
+        for c in span["chars"]
     )
-    return covered / area >= SCAN_MIN_IMAGE_AREA
+    return visible < SCAN_MAX_CHARS
 
 
 def is_scanned_document(doc: pymupdf.Document) -> bool:
@@ -68,12 +90,13 @@ def is_from_word(metadata: dict) -> bool:
 def probe(path: str | Path) -> dict:
     """契约里 done.probe 的内容。"""
     with open_pdf(path) as doc:
-        scanned = total = 0
+        scanned = layered = total = 0
         try:
             for page in doc:
                 n = len("".join(page.get_text().split()))
                 total += n
                 scanned += _is_scanned(page, n)
+                layered += _has_hidden_layer(page, n)
         except Exception as e:
             raise EngineError("corrupted", type(e).__name__) from None
         p = doc.permissions
@@ -85,6 +108,7 @@ def probe(path: str | Path) -> dict:
                 "modify": bool(p & pymupdf.PDF_PERM_MODIFY),
             },
             "scanned_pages": scanned,
+            "layered_pages": layered,
             "char_count": total,
             "from_word": is_from_word(doc.metadata),
         }

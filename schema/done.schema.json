@@ -204,6 +204,11 @@
           "type": "integer",
           "minimum": 0
         },
+        "layered_pages": {
+          "description": "整页图片加看不见的文字层的页数，不计入 scanned_pages。旧版引擎不报，没有这一项按不知道处理",
+          "type": "integer",
+          "minimum": 0
+        },
         "from_word": {
           "description": "文件属性写明由 Word 或 WPS 文字导出。旧版引擎不报，没有这一项按不知道处理",
           "type": "boolean"
