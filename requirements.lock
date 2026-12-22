@@ -17,14 +17,6 @@ attrs==26.1.0 \
     # via
     #   jsonschema
     #   referencing
-babeldoc==0.8.2 \
-    --hash=sha256:40a75b13358fd7dfa72984caa8eea1dd071a3bd78e75d67cf471c407d096a3de \
-    --hash=sha256:45e9bc7f9c2e845eda3e3b00cfc394451ca24f558f00ae0af33c21a288245544 \
-    --hash=sha256:6ce2f93207eb201d8eacbaf750247595a3e5dcd479897e44145a0851e3bd2af7 \
-    --hash=sha256:b49f35c1989794c327a92be9aee2db5c3bedaadd4880c62be3ac7928d54c9863 \
-    --hash=sha256:c60e167d9a67bc6a6c44dc9d2487f40e4e0a76126f1579edd63634ce51abb1d5 \
-    --hash=sha256:fc88938046c92a2db33bd1b861046d5286531759f14b1e7b1b4554839bac1c55
-    # via translate-engine (pyproject.toml)
 certifi==2026.11.20 \
     --hash=sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f \
     --hash=sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e

@@ -23,6 +23,7 @@
 | `engine/translate_engine/` | 引擎。`upstream.py` 是唯一接触 BabelDOC 的文件 |
 | `host/` | Cloudflare 宿主 Worker：队列、文件搬运、回调。容器本身不联网 |
 | `schema/` | 作业契约，由使用方仓库同步过来，不在这里改 |
+| `patches/` | 对 BabelDOC 的修改，构建镜像时打上 |
 | `assets/` | 模型与字体的清单和核对脚本，文件本身不进仓库 |
 | `test/` | 测试，所用 PDF 都现场生成或来自 `schema/vectors/` |
 | `verification/` | 2026-12-22 选型时用的验证脚本和结果，不参与构建 |
@@ -38,7 +39,14 @@ uv venv --python 3.12 && uv pip install babeldoc==0.8.2 jsonschema==4.26.0 zstan
 .venv/bin/python -m pytest -m model         # 解析与回填，要加载版面模型
 ```
 
-`requirements.lock` 只用于 Linux x86-64 镜像。
+这样装的是上游原版，`test/test_patch.py` 会跳过。要在本机用打过补丁的版本，另装 Rust 1.100.1 和 maturin 1.15.0，在打过 `patches/` 的源码包里运行 `maturin build --release --locked`。全部测试也可以在镜像里跑：
+
+```sh
+COPYFILE_DISABLE=1 tar -cf - test engine schema pyproject.toml | docker run --rm -i --user root --entrypoint sh usevian-translate-engine \
+  -c 'pip install -q --target /pt pytest==9.2.0 && mkdir /t && tar -C /t -xf - && cd /t && HOME=/home/engine PYTHONPATH=/t/engine:/pt python -m pytest -q'
+```
+
+`requirements.lock` 只用于 Linux x86-64 镜像，不含 BabelDOC，它由构建镜像时编译的轮子提供。
 
 ## 构建镜像
 
@@ -48,6 +56,8 @@ rm -f assets/cache/fonts/MaruBuri-Regular.ttf   # 许可不明，引擎启动时
 docker build -t usevian-translate-engine .
 ```
 
+第一次构建要编译 BabelDOC 的 Rust 模块，2 核约需几十分钟，之后走缓存。内存不足时加 `--build-arg CARGO_JOBS=1`。
+
 构建时按 `assets/manifest.json` 逐个核对摘要，多一个、少一个或不相符都会停下。更换资源后运行 `python assets/build_manifest.py ~/.cache/babeldoc` 重新生成清单。
 
 容器在 8080 端口提供作业服务，接口说明在 `engine/translate_engine/server.py` 开头。它不联网，也没有鉴权，只能由宿主 Worker 访问。
@@ -56,10 +66,8 @@ docker build -t usevian-translate-engine .
 
 - 竖排文字不翻译，保留原文。靠旋转属性显示成正的页会先摆正，可以翻译。
 - 扫描件要由使用方明确开启 `ocr_mode`，否则返回 `scanned`。
-- 列表项只有以「•」这类圆点字符开头才会各自成段；以「1.」「a)」「-」开头的，或圆点是画出来的，相邻几项会并成一段，译文也连排。
-- 居中的标题译后按左对齐排版。
-- 带样式的词组如果译文与原文相同（例如文献名），且原文在词组中间换行，换行处的空格会丢。
-- 以上三处都在上游的编译模块里，这里没有改。
+- 列表项靠行首的圆点、编号或短横线识别。圆点是画出来的（不是文字）时，相邻几项会并成一段，译文也连排。
+- 只识别左对齐和居中。右对齐的段落译后按左对齐排版。
 - 改动上游版本后，旧的段清单不能再用，必须重新解析。
 
 ## 源码提供

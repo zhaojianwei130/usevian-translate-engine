@@ -1,0 +1,548 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index b6e1877..a32f031 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [project]
+ name = "BabelDOC"
+-version = "0.8.2"
++version = "0.8.2+usevian.1"
+ description = "Yet Another Document Translator"
+ license = "AGPL-3.0"
+ readme = "README.md"
+diff --git a/rust/pipeline_stages/src/stages/paragraph_finder.rs b/rust/pipeline_stages/src/stages/paragraph_finder.rs
+index 94771d5..e32ca1f 100644
+--- a/rust/pipeline_stages/src/stages/paragraph_finder.rs
++++ b/rust/pipeline_stages/src/stages/paragraph_finder.rs
+@@ -1,3 +1,4 @@
++// Modified by Usevian on 2026-12-22 (list items start their own paragraph). Changes are marked `usevian:`.
+ //! Serial paragraph construction over `babeldoc-ir`.
+ use super::paragraph_finder_inputs::{DebugIdSource, ParagraphFinderInputs};
+ use super::tree_metrics::*;
+@@ -34,6 +35,160 @@ fn median(xs: &[f64]) -> f64 {
+     }
+ }
+ 
++/// usevian: a leading enumerator or dash that marks a list item (`1.`, `(a)`, `iv)`, `2.3`, `-`, `一、`).
++struct ListMarker {
++    shape: String,
++    values: Vec<(u8, u32)>,
++}
++
++static LIST_MARKER: LazyLock<Regex> = LazyLock::new(|| {
++    Regex::new(
++        r"^(?:(?P<dash>[-–—])\s+\S|(?P<open>[(（\[]?)(?P<prefix>(?:\d{1,2}\.){0,3})(?P<body>\d{1,3}|[a-zA-Z]|[ivxl]{2,6}|[IVXL]{2,6}|[一二三四五六七八九十]{1,3})(?:(?P<wide>[)）、．])\s*[^\s\x00-\x7f]|(?P<close>[.)\]]?)\s+\S))",
++    )
++    .expect("literal list marker regex")
++});
++
++fn roman(s: &str) -> Option<u32> {
++    let digits = s
++        .chars()
++        .map(|c| match c.to_ascii_lowercase() {
++            'i' => Some(1),
++            'v' => Some(5),
++            'x' => Some(10),
++            'l' => Some(50),
++            _ => None,
++        })
++        .collect::<Option<Vec<u32>>>()?;
++    let mut total = 0;
++    for (i, d) in digits.iter().enumerate() {
++        if digits.get(i + 1).is_some_and(|next| next > d) {
++            total -= *d as i32;
++        } else {
++            total += *d as i32;
++        }
++    }
++    u32::try_from(total).ok()
++}
++
++fn chinese_number(s: &str) -> Option<u32> {
++    let digit = |c: char| "一二三四五六七八九".chars().position(|d| d == c).map(|i| i as u32 + 1);
++    match s.split_once('十') {
++        None => {
++            let mut cs = s.chars();
++            let value = digit(cs.next()?)?;
++            cs.next().is_none().then_some(value)
++        }
++        Some((tens, ones)) => {
++            let one = |part: &str, empty: u32| {
++                if part.is_empty() {
++                    return Some(empty);
++                }
++                let mut cs = part.chars();
++                let value = digit(cs.next()?)?;
++                cs.next().is_none().then_some(value)
++            };
++            Some(one(tens, 1)? * 10 + one(ones, 0)?)
++        }
++    }
++}
++
++fn list_marker(line: &ParagraphFinderLine) -> Option<ListMarker> {
++    let text = text_chars(line.characters());
++    let m = LIST_MARKER.captures(&text)?;
++    let part = |name: &str| m.name(name).map_or("", |v| v.as_str());
++    if !part("dash").is_empty() {
++        return Some(ListMarker {
++            shape: "-".into(),
++            values: Vec::new(),
++        });
++    }
++    let (open, prefix, body) = (part("open"), part("prefix"), part("body"));
++    let close = if part("wide").is_empty() {
++        part("close")
++    } else {
++        part("wide")
++    };
++    // A bare number or letter is ordinary text unless it is multi-level (`2.3 Title`).
++    if close.is_empty() && (prefix.is_empty() || !open.is_empty()) {
++        return None;
++    }
++    if !open.is_empty() && !matches!(close, ")" | "）" | "]") {
++        return None;
++    }
++    let mut values = Vec::new();
++    let first = body.chars().next()?;
++    if first.is_ascii_digit() {
++        values.push((0, body.parse().ok()?));
++    } else if first.is_ascii_alphabetic() {
++        let case = u8::from(first.is_ascii_uppercase());
++        if body.len() == 1 {
++            values.push((1 + case, u32::from(first.to_ascii_lowercase() as u8)));
++        }
++        if let Some(value) = roman(body) {
++            values.push((3 + case, value));
++        }
++    } else {
++        values.push((5, chinese_number(body)?));
++    }
++    Some(ListMarker {
++        shape: format!("{open}{prefix}#{close}"),
++        values,
++    })
++}
++
++/// usevian: whether line `j` starts a new list item rather than continuing the sentence above it.
++///
++/// A wrapped sentence can also begin a line with `1.` or `-`, so the marker alone is not enough. Either a
++/// sibling item exists in the same paragraph, or the line above stopped although the marker and the next
++/// word still fitted there.
++fn starts_list_item(lines: &[ParagraphFinderLine], j: usize) -> bool {
++    let Some(marker) = list_marker(&lines[j]) else {
++        return false;
++    };
++    let b = *lines[j].bounding_box();
++    let height = b.y2 - b.y;
++    let sibling = lines.iter().enumerate().any(|(k, line)| {
++        if k == j || (line.bounding_box().x - b.x).abs() > height {
++            return false;
++        }
++        let Some(other) = list_marker(line) else {
++            return false;
++        };
++        if other.shape != marker.shape {
++            return false;
++        }
++        marker.values.is_empty()
++            || marker.values.iter().any(|(kind, value)| {
++                other
++                    .values
++                    .iter()
++                    .any(|(k2, v2)| k2 == kind && value.abs_diff(*v2) == 1)
++            })
++    });
++    if sibling {
++        return true;
++    }
++    let mut spaces = 0;
++    let mut end = b.x2;
++    let mut last_x2 = b.x;
++    for c in lines[j].characters() {
++        if space(c.char_unicode_cow().as_deref().unwrap_or("")) {
++            spaces += 1;
++            if spaces == 2 {
++                end = last_x2;
++                break;
++            }
++        } else {
++            last_x2 = c.bounding_box().x2;
++        }
++    }
++    let right = lines
++        .iter()
++        .map(|line| line.bounding_box().x2)
++        .fold(f64::NEG_INFINITY, f64::max);
++    right - lines[j - 1].bounding_box().x2 > end - b.x + height
++}
++
+ fn python_space(c: char) -> bool {
+     matches!(
+         c as u32,
+@@ -681,6 +836,7 @@ fn process_page(
+                 || (inputs.config.split_short_lines
+                     && b.x2 - b.x < width * inputs.config.short_line_split_factor)
+                 || bullet
++                || starts_list_item(&paras[i].lines, j)
+             {
+                 let tail = paras[i].lines.split_off(j);
+                 let debug_id = id(inputs.debug_ids)?;
+diff --git a/rust/pipeline_stages/src/stages/typesetting.rs b/rust/pipeline_stages/src/stages/typesetting.rs
+index ccabbc6..bcd2d44 100644
+--- a/rust/pipeline_stages/src/stages/typesetting.rs
++++ b/rust/pipeline_stages/src/stages/typesetting.rs
+@@ -1,5 +1,6 @@
++// Modified by Usevian on 2026-12-22 (word wrap, centered paragraphs, wrap spaces). Changes are marked `usevian:`.
+ //! Serial typesetting over `babeldoc-ir`. Geometry trials use private numeric caches.
+-use crate::shared::layout_helper::decode_status_text;
++use crate::shared::layout_helper::{Layout, decode_status_text};
+ use crate::translation::ordinary::{skip_translation_to_add_debug_information, tr_content_to_adi_content};
+ use crate::translation::python_semantics::python_strip;
+ use crate::{StageContext, StageError};
+@@ -1009,6 +1010,97 @@ struct PreparedParagraphUnits {
+     fallback_source_content: Vec<AddDebugInformationParagraphContent>,
+     missing_style_skipped: bool,
+     is_non_retryable: bool,
++    /// usevian: horizontal extent of every source line, used to recognise centered paragraphs.
++    source_lines: Vec<(f64, f64)>,
++}
++
++/// usevian: horizontal extents of the source lines. A line ends where the text jumps back to the left.
++fn source_line_extents(
++    content: &[AddDebugInformationParagraphContent],
++    formulas: &FormulaPool,
++) -> Vec<(f64, f64)> {
++    let mut lines: Vec<(f64, f64)> = Vec::new();
++    let mut last: Option<BoundingBox> = None;
++    let mut add = |b: BoundingBox| {
++        let wrapped = last.is_none_or(|p| b.x2 < p.x || b.y2 < p.y);
++        match lines.last_mut() {
++            Some(line) if !wrapped => {
++                line.0 = line.0.min(b.x);
++                line.1 = line.1.max(b.x2);
++            }
++            _ => lines.push((b.x, b.x2)),
++        }
++        last = Some(b);
++    };
++    for comp in content {
++        match comp {
++            AddDebugInformationParagraphContent::StyledSourceText { value } => {
++                for ch in value.characters() {
++                    if let babeldoc_ir::AddDebugInformationCharacterPayload::SourceGlyph {
++                        decode,
++                        ..
++                    } = ch.payload()
++                    {
++                        if !decode_status_text(decode).trim().is_empty() {
++                            add(*ch.bounding_box());
++                        }
++                    }
++                }
++            }
++            AddDebugInformationParagraphContent::Formula { id } => {
++                for ch in formulas.try_get(*id).iter().flat_map(|f| &f.characters) {
++                    add(*ch.bounding_box());
++                }
++            }
++            AddDebugInformationParagraphContent::TranslatedText { .. } => {}
++        }
++    }
++    lines
++}
++
++/// usevian: the axis a paragraph is centered on, or `None` when it is not centered.
++///
++/// Several lines are judged on their own: every line has the same margin on both sides. A single line is
++/// compared with the page and with wider paragraphs, and must not share its left edge with other text.
++fn center_axis(
++    lines: &[(f64, f64)],
++    own: usize,
++    boxes: &[Option<BoundingBox>],
++    crop: &BoundingBox,
++) -> Option<f64> {
++    const TOLERANCE: f64 = 1.5;
++    const MIN_INSET: f64 = 3.;
++    let left = lines.iter().map(|l| l.0).fold(f64::INFINITY, f64::min);
++    let right = lines.iter().map(|l| l.1).fold(f64::NEG_INFINITY, f64::max);
++    let axis = (left + right) / 2.;
++    match lines.len() {
++        0 => None,
++        1 => {
++            let others = || {
++                boxes
++                    .iter()
++                    .enumerate()
++                    .filter(move |(i, _)| *i != own)
++                    .filter_map(|(_, b)| b.as_ref())
++            };
++            if others().any(|b| (b.x - left).abs() <= TOLERANCE) {
++                return None;
++            }
++            others()
++                .chain(std::iter::once(crop))
++                .any(|b| {
++                    b.x + 2. * MIN_INSET < left && ((b.x + b.x2) / 2. - axis).abs() <= TOLERANCE
++                })
++                .then_some(axis)
++        }
++        _ => {
++            let symmetric = lines
++                .iter()
++                .all(|l| ((l.0 + l.1) / 2. - axis).abs() <= TOLERANCE);
++            let inset = lines.iter().any(|l| l.0 - left > MIN_INSET);
++            (symmetric && inset).then_some(axis)
++        }
++    }
+ }
+ 
+ impl Typesetting {
+@@ -1157,8 +1249,23 @@ impl Typesetting {
+         for comp in p.content() {
+             match comp {
+                 AddDebugInformationParagraphContent::StyledSourceText { value } => {
++                    let mut previous: Option<StylesAndFormulasCharacter> = None;
+                     for ch in value.characters() {
+                         let sf_ch = to_sf_from_add_debug_char(ch);
++                        // usevian: the source has no space glyph where a line wraps, so reused text would
++                        // run two words together.
++                        if let Some(space) = previous
++                            .as_ref()
++                            .filter(|p| Layout::is_newline(Some(*p), &sf_ch))
++                            .and_then(|p| wrap_space(p, &sf_ch, styles, is_debug_overlay))
++                        {
++                            out.push(TypesettingUnit::from_character(
++                                space,
++                                p.scope().clone(),
++                                is_debug_overlay,
++                            ));
++                        }
++                        previous = Some(sf_ch.clone());
+                         out.push(TypesettingUnit::from_character(
+                             read_sf_character(&sf_ch, styles, is_debug_overlay),
+                             p.scope().clone(),
+@@ -1200,6 +1307,7 @@ impl Typesetting {
+             ParagraphTranslationOutcome::Passthrough { .. } => Vec::new(),
+         };
+         Ok(PreparedParagraphUnits {
++            source_lines: source_line_extents(&fallback_source_content, formulas),
+             units: out,
+             fallback_source_content,
+             missing_style_skipped,
+@@ -1215,6 +1323,7 @@ impl Typesetting {
+         line_skip: f64,
+         first_line_indent: bool,
+         english: bool,
++        center: Option<f64>,
+     ) -> Result<(Vec<TypesettingUnit>, bool), StageError> {
+         let mut sizes = Vec::new();
+         for u in units.iter() {
+@@ -1256,8 +1365,11 @@ impl Typesetting {
+         let mut line_heights = sizes;
+         line_heights.clear();
+         let mut out: Vec<TypesettingUnit> = Vec::new();
++        // usevian: (unit index, x, y, line number) of every placed unit, for centering afterwards.
++        let mut placed: Vec<(usize, f64, f64, usize)> = Vec::new();
++        let mut line_no = 0;
+         let mut fit = true;
+-        if first_line_indent {
++        if first_line_indent && center.is_none() {
+             x += space * 4.;
+         }
+         for i in 0..units.len() {
+@@ -1295,18 +1407,15 @@ impl Typesetting {
+             } else {
+                 0.
+             };
+-            babeldoc_ir::known_wrong!(
+-                id = "F4-wrap",
+-                stage = "Typesetting",
+-                summary = "Line-wrap guard checks `x + w + before > right`, double-counting the current unit width `w` already included in `width_before`",
+-                stage2_note = "Fix `x + before > right` wrap double-count in M4",
+-            );
++            // usevian: `before` already includes `w`. Adding `w` again broke words after a narrow letter.
++            // The tolerance absorbs rounding while `x` grows and `before` shrinks inside one word.
+             if !units[i].is_hung_punctuation()
+                 && (x + w > right
+-                    || (english && x + w + before > right)
++                    || (english && x + before > right + 1e-6)
+                     || (units[i].is_cannot_appear_in_line_end_punctuation() && x + w * 2. > right))
+             {
+                 x = bx;
++                line_no += 1;
+                 if line_heights.is_empty() {
+                     return Ok((vec![], false));
+                 }
+@@ -1332,6 +1441,7 @@ impl Typesetting {
+             let mut relocated = units[i].relocate(x, y, scale, debug_info)?;
+             let rb = relocated.box_value()?;
+             let previous_x = x;
++            placed.push((i, x, y, line_no));
+             x = rb.x2;
+             if previous_x > x {
+                 warn!(target: LOG_TARGET, "坐标回绕！！！TypesettingUnit: {}，", units[i]);
+@@ -1341,6 +1451,30 @@ impl Typesetting {
+             }
+             out.push(relocated);
+         }
++        if let Some(axis) = center.filter(|_| fit) {
++            let mut start = 0;
++            while start < placed.len() {
++                let line = placed[start].3;
++                let end = placed[start..]
++                    .iter()
++                    .position(|p| p.3 != line)
++                    .map_or(placed.len(), |n| start + n);
++                let mut line_right = placed[start].1;
++                for unit in &mut out[start..end] {
++                    if !unit.is_space() {
++                        line_right = line_right.max(unit.box_value()?.x2);
++                    }
++                }
++                let line_left = placed[start].1;
++                let shift = (axis - (line_right - line_left) / 2.).max(bx) - line_left;
++                for k in start..end {
++                    let (i, x, y, _) = placed[k];
++                    let debug_info = units[i].debug_info;
++                    out[k] = units[i].relocate(x + shift, y, scale, debug_info)?;
++                }
++                start = end;
++            }
++        }
+         Ok((out, fit))
+     }
+ 
+@@ -1402,6 +1536,7 @@ impl Typesetting {
+         initial: f64,
+         english: bool,
+         apply: bool,
++        center: Option<f64>,
+         expanded_box: &mut bool,
+         ever_failed_render: &mut bool,
+     ) -> Result<(f64, Vec<TypesettingCharacter>, bool), StageError> {
+@@ -1413,7 +1548,7 @@ impl Typesetting {
+         let mut expand = 0;
+         while scale >= 0.1 {
+             if let Ok((placed, fit)) =
+-                self.layout(units, &b, scale, skip, first_line_indent, english)
++                self.layout(units, &b, scale, skip, first_line_indent, english, center)
+             {
+                 if fit {
+                     let mut failed = false;
+@@ -1502,6 +1637,7 @@ impl Typesetting {
+                 initial,
+                 false,
+                 apply,
++                center,
+                 expanded_box,
+                 ever_failed_render,
+             )
+@@ -1525,6 +1661,7 @@ impl Typesetting {
+         index: usize,
+         prepared: &mut PreparedParagraphUnits,
+         ocr_visible_gs: GraphicStateId,
++        center: Option<f64>,
+     ) -> Result<(), StageError> {
+         let is_passthrough = matches!(
+             page.paragraphs()[index].translation_outcome(),
+@@ -1575,6 +1712,7 @@ impl Typesetting {
+             initial,
+             true,
+             true,
++            center,
+             &mut expanded_box,
+             &mut ever_failed_render,
+         )?;
+@@ -1666,6 +1804,7 @@ impl Typesetting {
+             initial_scale,
+             true,
+             true,
++            None,
+             &mut expanded_box,
+             &mut ever_failed_render,
+         )?;
+@@ -1727,6 +1866,7 @@ impl Typesetting {
+                             1.,
+                             true,
+                             false,
++                            None,
+                             &mut dummy_expanded,
+                             &mut dummy_failed,
+                         )?;
+@@ -1786,6 +1926,7 @@ impl Typesetting {
+                             1.,
+                             true,
+                             false,
++                            None,
+                             &mut dummy_expanded,
+                             &mut dummy_failed,
+                         )?
+@@ -1928,12 +2069,22 @@ impl Typesetting {
+             }
+         }
+ 
++        // usevian: read the axes before any paragraph is expanded by the fitting loop.
++        let boxes = page
++            .paragraphs()
++            .iter()
++            .map(|p| *p.bounding_box())
++            .collect::<Vec<_>>();
++        let crop = *page.cropbox();
+         for index in 0..paragraph_len {
++            let center =
++                center_axis(&prepared_paragraphs[index].source_lines, index, &boxes, &crop);
+             self.render_paragraph(
+                 page,
+                 index,
+                 &mut prepared_paragraphs[index],
+                 ocr_visible_gs,
++                center,
+             )?;
+         }
+         for label_idx in 0..label_len {
+@@ -2276,6 +2427,44 @@ fn clamp_scale_to_mode(scale: f64, limit: f64) -> f64 {
+     if scale > limit { limit } else { scale }
+ }
+ 
++/// usevian: a synthetic space for a wrap inside reused source text, or `None` where the source has no word gap.
++fn wrap_space(
++    previous: &StylesAndFormulasCharacter,
++    current: &StylesAndFormulasCharacter,
++    styles: &StylePool,
++    is_debug_overlay: bool,
++) -> Option<LocalCharacter> {
++    let last = read_sf_character(previous, styles, is_debug_overlay);
++    let next = read_sf_character(current, styles, is_debug_overlay);
++    let no_gap = |c: &LocalCharacter, hyphen: bool| {
++        let text = c.char_unicode.clone().unwrap_or_default();
++        let cjk = TypesettingUnit::from_character(c.clone(), RenderScope::PageMainStream, false)
++            .calc_is_cjk_char();
++        cjk || text.trim().is_empty() || (hyphen && text.ends_with(['-', '\u{ad}', '\u{2010}']))
++    };
++    if no_gap(&last, true) || no_gap(&next, false) {
++        return None;
++    }
++    let width = last.pdf_style.font_size? * 0.25;
++    let b = BoundingBox {
++        x: last.r#box.x2,
++        y: last.r#box.y,
++        x2: last.r#box.x2 + width,
++        y2: last.r#box.y2,
++    };
++    Some(LocalCharacter {
++        source: LocalCharSource::Synthetic {
++            original_style: *previous.style(),
++            visual_bbox: b,
++        },
++        r#box: b,
++        visual_bbox: Some(b),
++        char_unicode: Some(" ".into()),
++        advance: width,
++        ..last
++    })
++}
++
+ fn width_before(units: &mut [TypesettingUnit], scale: f64) -> Result<f64, StageError> {
+     if units.is_empty() || units[0].can_break_line() {
+         return Ok(0.);

@@ -4,7 +4,10 @@
 
 1. **代码不外流。** 不把本仓库或上游（BabelDOC、PyMuPDF、DocLayout-YOLO）的代码、提示词复制到任何闭源仓库。读过这里源码的会话，不写闭源产品的提示词、分批、翻译调用和术语提取。
 2. **闭源内容不进来。** 本仓库里不出现闭源产品的代码、提示词、内部文档、客户资料、密钥、账户标识和内部地址。
-3. **不改上游源码。** BabelDOC 按锁定版本从发布包安装。只在 `engine/translate_engine/upstream.py` 接触它；升级版本要同时改 `ENGINE_VERSION`，并跑完全部 `model` 测试。
+3. **改上游只用补丁。** BabelDOC 锁定版本，从 PyPI 源码包加 `patches/` 编译。Python 一侧只在 `engine/translate_engine/upstream.py` 接触它，能在那里解决的不写补丁。
+   - 每处改动加 `usevian:` 注释写明为什么，文件开头保留修改声明和日期（AGPL-3.0 第 5 条），并在 `test/test_patch.py` 有对应用例。
+   - 改了补丁要提升轮子版本号 `0.8.2+usevian.N` 和 `ENGINE_VERSION`，并跑完全部 `model` 测试。
+   - 升级上游版本时逐个核对补丁：上游已经修好的删掉。
 4. **`schema/` 只读。** 它由使用方仓库同步过来。约定不够用时提出来，不在这里改。
 5. **两遍必须相同。** `extract` 和 `render` 共用 `write_chunk`、`run_chunk`、`read_chunk`。改了其中任何一个，切段就可能变，要提升 `ENGINE_VERSION`。
 6. **原文和译文不进日志、错误信息和进度。** 异常只写类型名。

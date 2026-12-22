@@ -6,5 +6,6 @@
 !LICENSE
 !NOTICE
 !schema
+!patches
 !engine
 **/__pycache__
