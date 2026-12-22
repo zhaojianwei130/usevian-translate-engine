@@ -103,3 +103,10 @@ def test_引擎版本不同要重新解析(monkeypatch):
     monkeypatch.setattr(contract, "ENGINE_VERSION", "2.0.0")
     with pytest.raises(EngineError, match="engine_mismatch"):
         contract.check_job(load("rules.json")["base"]["job"])
+
+
+def test_只有转正过的页带角度():
+    boxes = [((0, 0, 100, 100), 0), ((0, 0, 100, 100), 90)]
+    data = contract.segments_json("a" * 64, [], [], [(1, 2)], boxes, {2: -1.234})
+    contract.check("segments", data)
+    assert [p.get("skew") for p in data["pages"]] == [None, -1.23]

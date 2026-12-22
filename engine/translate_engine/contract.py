@@ -85,7 +85,7 @@ def _regions(regions: list[Region]) -> list[dict]:
     return [{"page": r.page, "kind": r.kind, "bbox": _box(r.bbox)} for r in regions]
 
 
-def segments_json(digest, segments: list[Segment], regions, chunks, pages) -> dict:
+def segments_json(digest, segments: list[Segment], regions, chunks, pages, skews) -> dict:
     return {
         "contract": 1,
         "extraction_digest": digest,
@@ -95,6 +95,7 @@ def segments_json(digest, segments: list[Segment], regions, chunks, pages) -> di
         ],
         "pages": [
             {"page": n, "box": _box(box), "rotation": rotation}
+            | ({"skew": round(skews[n], 2)} if n in skews else {})
             for n, (box, rotation) in enumerate(pages, 1)
         ],
         "segments": [

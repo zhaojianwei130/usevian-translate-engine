@@ -67,12 +67,14 @@ def read_chunk(
 
 def extract(
     pdf: Path, work: Path, parse: dict, on_progress: Progress | None = None
-) -> tuple[list[Segment], list[Region], list[tuple[int, int]]]:
+) -> tuple[list[Segment], list[Region], list[tuple[int, int]], dict[int, float]]:
+    """最后一项是底图转正过的页（1 起算）原来顺时针歪了多少度。"""
     with open_pdf(pdf) as doc:
         total = doc.page_count
     chunks = chunk_ranges(total, parse["chunk_pages"])
     segments: list[Segment] = []
     regions: list[Region] = []
+    skews: dict[int, float] = {}
     flows = 0
     for n, (first, last) in enumerate(chunks):
         d = work / f"extract-{n}"
@@ -80,7 +82,7 @@ def extract(
         part = d / "part.pdf"
         turned = write_chunk(pdf, first, last, part)
         if parse["ocr_mode"] == "on":
-            level.straighten(part)
+            skews |= {first + i: v for i, v in level.straighten(part).items() if v}
         result = upstream.run_chunk(
             part,
             d,
@@ -103,4 +105,4 @@ def extract(
         shutil.rmtree(d)  # 中间文件用完即删，长文件才不会占满磁盘
         if on_progress:
             on_progress(last, total)
-    return segments, regions, chunks
+    return segments, regions, chunks, skews

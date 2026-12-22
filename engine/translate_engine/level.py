@@ -94,9 +94,9 @@ def _level(streams: list[bytes], skew: float, lines) -> list[bytes]:
     return [_STEP.sub(fix, data) for data in streams]
 
 
-def straighten(path: Path) -> list[int]:
-    """就地改写，返回动过的页（0 起算）。同一份输入每次结果都一样，两遍切段才对得上。"""
-    changed = []
+def straighten(path: Path) -> dict[int, float]:
+    """就地改写，返回动过的页（0 起算）和底图转掉的角度，只摆平了文字的页是 0。同一份输入每次结果都一样，两遍切段才对得上。"""
+    changed = {}
     with pymupdf.open(path) as doc:
         for page in doc:
             lines = _lines(page)
@@ -113,7 +113,7 @@ def straighten(path: Path) -> list[int]:
                 doc.update_stream(xref, data)
             if skew:
                 _turn(doc, page, skew)
-            changed.append(page.number)
+            changed[page.number] = skew
         if changed:
             small = path.with_suffix(".level.pdf")
             doc.save(small, deflate=True)

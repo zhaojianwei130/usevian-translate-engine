@@ -58,13 +58,13 @@ def run(d: Path) -> dict:
     if job["kind"] == "extract":
         from .extract import extract
 
-        segments, regions, chunks = extract(pdf, d, parse, progress)
+        segments, regions, chunks, skews = extract(pdf, d, parse, progress)
         if len(segments) > contract.MAX_SEGMENTS:
             raise EngineError("too_large", f"共 {len(segments)} 段")
         contract.write_json(
             out / "segments.json",
             "segments",
-            contract.segments_json(digest, segments, regions, chunks, pages_info),
+            contract.segments_json(digest, segments, regions, chunks, pages_info, skews),
         )
         return {"files": {"segments": "segments.json"}}
 

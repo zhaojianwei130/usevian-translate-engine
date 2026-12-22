@@ -44,6 +44,12 @@
           "rotation": {
             "description": "原 PDF 该页的旋转属性，顺时针度数",
             "enum": [0, 90, 180, 270]
+          },
+          "skew": {
+            "description": "扫描页显示出来时顺时针歪了多少度。段的外框按转正后的页面写，绕 box 的中心顺时针转这么多度就回到原件上。没有就是没歪",
+            "type": "number",
+            "minimum": -5,
+            "maximum": 5
           }
         }
       }

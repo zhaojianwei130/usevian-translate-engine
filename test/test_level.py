@@ -48,7 +48,7 @@ def test_个别行斜了只摆平那一行_中点不动_底图不动(tmp_path):
         image = d[0].get_image_info()[0]["bbox"]
         middles = [(b[1] + b[3]) / 2 for *b, _ in _boxes(d[0])]
     assert _angles(f) == [0, 0, pytest.approx(1, abs=0.01)]
-    assert level.straighten(f) == [0]
+    assert level.straighten(f) == {0: 0}
     assert _angles(f) == [0, 0, 0]
     with pymupdf.open(f) as d:
         assert d[0].get_image_info()[0]["bbox"] == image
@@ -71,7 +71,7 @@ def test_整页歪了连底图一起转正(tmp_path, outer):
     f = _scan(tmp_path / "a.pdf", "q " + outer + lines + "Q")
     with pymupdf.open(f) as d:
         image = pymupdf.Rect(d[0].get_image_info()[0]["bbox"])
-    assert level.straighten(f) == [0]
+    assert level.straighten(f) == {0: pytest.approx(2, abs=0.01)}
     assert _angles(f) == [0, 0, 0]
     with pymupdf.open(f) as d:
         # 转过的图外接框变大
@@ -80,7 +80,7 @@ def test_整页歪了连底图一起转正(tmp_path, outer):
 
 def test_斜度写在外层变换里也认得(tmp_path):
     f = _scan(tmp_path / "a.pdf", f"q {TWO} 0 0 cm\n" + _line("1 0 0 1 50 200") + "Q")
-    assert level.straighten(f) == [0]
+    assert level.straighten(f) == {0: pytest.approx(2, abs=0.01)}
     assert _angles(f) == [0]
 
 
@@ -104,7 +104,7 @@ def test_字符串里像指令的字不动(tmp_path):
 def test_不该动的文件一个字节都不改(tmp_path, text, image):
     f = _scan(tmp_path / "a.pdf", text, image=image)
     before = f.read_bytes()
-    assert level.straighten(f) == []
+    assert level.straighten(f) == {}
     assert f.read_bytes() == before
 
 
