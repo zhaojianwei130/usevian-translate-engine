@@ -396,4 +396,6 @@ X-Translate-Signature: hex(HMAC-SHA256(key = callback_token, message = 时间戳
 6. `probe` 的 `scanned_pages`、`permissions`、`char_count` 都能得到，结论与 `expected.json` 全部相符。
 7. 有修改限制的加密文件能照常解析和排版。
 
+引擎 0.2.0（上游加了版面补丁：列表逐项成段、居中保持、按词换行、换行处留空格）重跑同一批样例，以上七条不变。
+
 引擎换版本号时重新确认。
