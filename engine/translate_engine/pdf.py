@@ -1,0 +1,205 @@
+"""不依赖版面模型的 PDF 操作：探测、分块、合并、取页。"""
+
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+from typing import NamedTuple
+
+import pymupdf
+
+from .model import EngineError
+
+# 一页的可见文字少于这个数、同时有大图盖住页面，就当作扫描页。
+SCAN_MAX_CHARS = 20
+SCAN_MIN_IMAGE_AREA = 0.5
+# 扫描页超过这个比例，整份按扫描件处理
+SCAN_MIN_PAGES = 0.8
+MAX_PAGES = 500
+
+
+def open_pdf(path: str | Path) -> pymupdf.Document:
+    try:
+        doc = pymupdf.open(str(path), filetype="pdf")
+    except Exception as e:
+        raise EngineError("corrupted", type(e).__name__) from None
+    if doc.needs_pass:
+        doc.close()
+        raise EngineError("encrypted")
+    n = doc.page_count
+    if not 0 < n <= MAX_PAGES:
+        doc.close()
+        raise EngineError("too_large", f"共 {n} 页") if n else EngineError("corrupted", "没有页面")
+    return doc
+
+
+def _is_scanned(page: pymupdf.Page, chars: int) -> bool:
+    if chars >= SCAN_MAX_CHARS:
+        return False
+    area = abs(page.rect)
+    if not area:
+        return False
+    covered = max(
+        (abs(pymupdf.Rect(i["bbox"]) & page.rect) for i in page.get_image_info()),
+        default=0.0,
+    )
+    return covered / area >= SCAN_MIN_IMAGE_AREA
+
+
+def is_scanned_document(doc: pymupdf.Document) -> bool:
+    scanned = sum(_is_scanned(p, len("".join(p.get_text().split()))) for p in doc)
+    return scanned >= doc.page_count * SCAN_MIN_PAGES
+
+
+def probe(path: str | Path) -> dict:
+    """契约里 done.probe 的内容。"""
+    with open_pdf(path) as doc:
+        scanned = total = 0
+        try:
+            for page in doc:
+                n = len("".join(page.get_text().split()))
+                total += n
+                scanned += _is_scanned(page, n)
+        except Exception as e:
+            raise EngineError("corrupted", type(e).__name__) from None
+        p = doc.permissions
+        return {
+            "page_count": doc.page_count,
+            "encrypted": bool(doc.metadata.get("encryption")),
+            "permissions": {
+                "copy": bool(p & pymupdf.PDF_PERM_COPY),
+                "modify": bool(p & pymupdf.PDF_PERM_MODIFY),
+            },
+            "scanned_pages": scanned,
+            "char_count": total,
+        }
+
+
+def chunk_ranges(page_count: int, chunk_pages: int) -> list[tuple[int, int]]:
+    """按固定页数切块，返回 1 起算的闭区间。"""
+    if chunk_pages < 1:
+        raise ValueError("chunk_pages 必须大于 0")
+    return [
+        (a, min(a + chunk_pages - 1, page_count))
+        for a in range(1, page_count + 1, chunk_pages)
+    ]
+
+
+def page_box(page: pymupdf.Page) -> tuple[float, float, float, float]:
+    """可见范围，PDF 用户空间坐标（y 向上，不减原点，不按旋转转动）。"""
+    c, top = page.cropbox, page.mediabox.y1
+    return c.x0, top - c.y1, c.x1, top - c.y0
+
+
+def _is_upright(page: pymupdf.Page) -> bool:
+    """按旋转属性显示时文字是不是正的。没有文字的页按正的算。"""
+    want = {90: (0, -1), 180: (-1, 0), 270: (0, 1)}[page.rotation]
+    lines = Counter()
+    for block in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]:
+        for line in block["lines"]:
+            d = tuple(round(v) for v in line["dir"])
+            lines[d] += sum(len(s["text"]) for s in line["spans"])
+    return not lines or lines.most_common(1)[0][0] == want
+
+
+def _rotate_box(box, rotation: int, media) -> tuple[float, float, float, float]:
+    """原坐标换成摆正以后的坐标。"""
+    x0, y0, x1, y1 = box
+    sx, sy = media[0] + media[2], media[1] + media[3]
+    return {
+        90: (y0, sx - x1, y1, sx - x0),
+        180: (sx - x1, sy - y1, sx - x0, sy - y0),
+        270: (sy - y1, x0, sy - y0, x1),
+    }[rotation]
+
+
+class Turned(NamedTuple):
+    """一页被摆正过：原来的旋转角度和页面框，用来把外框换算回去。"""
+
+    rotation: int
+    media: tuple[float, float, float, float]
+
+    def back(self, box) -> tuple[float, float, float, float]:
+        x0, y0, x1, y1 = self.media
+        turned = self.media if self.rotation == 180 else (y0, x0, y1, x1)
+        return _rotate_box(box, 360 - self.rotation, turned)
+
+
+def _turn(doc: pymupdf.Document, n: int) -> Turned:
+    page = doc[n]
+    rotation, media, crop = page.rotation, tuple(page.mediabox), page_box(page)
+    # remove_rotation 遇到裁剪框会算错位置，先去掉，摆正后再放回
+    doc.xref_set_key(page.xref, "CropBox", "[{} {} {} {}]".format(*media))
+    page = doc.reload_page(page)
+    page.remove_rotation()
+    box = _rotate_box(crop, rotation, media)
+    doc.xref_set_key(page.xref, "CropBox", "[{} {} {} {}]".format(*box))
+    return Turned(rotation, media)
+
+
+def write_chunk(src: str | Path, first: int, last: int, out: str | Path) -> dict[int, Turned]:
+    """取出一块。切段会受同一文件里其他页影响，所以两遍都必须用这个函数得到的同一块。
+
+    靠旋转属性才显示成正的页，上游会当成竖排而整页不翻，所以先摆正。返回摆正过的页（原页号）。
+    """
+    turned = {}
+    with open_pdf(src) as doc, pymupdf.open() as part:
+        part.insert_pdf(doc, from_page=first - 1, to_page=last - 1)
+        for n in range(part.page_count):
+            if part[n].rotation and _is_upright(part[n]):
+                turned[first + n] = _turn(part, n)
+        part.save(str(out))
+    return turned
+
+
+def make_dual(
+    source: Path, translated: Path, out: Path, *, alternating: bool, translated_first: bool
+) -> None:
+    """原文和译文拼成双语 PDF。上游也能拼，但它不看裁剪框：左右会错开，裁掉的内容会露出来。"""
+    with pymupdf.open(source) as a, pymupdf.open(translated) as b, pymupdf.open() as doc:
+        order = (b, a) if translated_first else (a, b)
+        for n in range(a.page_count):
+            if alternating:
+                for d in order:
+                    doc.insert_pdf(d, from_page=n, to_page=n)
+                continue
+            sizes = [d[n].rect for d in order]
+            page = doc.new_page(
+                width=sum(r.width for r in sizes), height=max(r.height for r in sizes)
+            )
+            x = 0.0
+            for d, r in zip(order, sizes, strict=True):
+                # 空白页没有内容可放，show_pdf_page 会报错
+                if d[n].get_contents():
+                    page.show_pdf_page(pymupdf.Rect(x, 0, x + r.width, r.height), d, n)
+                x += r.width
+        doc.save(out, garbage=3, deflate=True)
+
+
+def merge(
+    parts: list[tuple[str | Path, list[int]]],
+    out: str | Path,
+    toc: list | None = None,
+    metadata: dict | None = None,
+) -> int:
+    """按次序合并各块里选中的页（0 起算），返回总页数。"""
+    with pymupdf.open() as doc:
+        for path, pages in parts:
+            with pymupdf.open(str(path)) as part:
+                # 连续的页一次插入，保住页间链接，也比逐页快。
+                start = prev = None
+                for p in [*pages, None]:
+                    if start is None:
+                        start = prev = p
+                    elif p is not None and p == prev + 1:
+                        prev = p
+                    else:
+                        doc.insert_pdf(part, from_page=start, to_page=prev)
+                        start = prev = p
+        if toc:
+            doc.set_toc(toc)
+        if metadata:
+            doc.set_metadata(metadata)
+        n = doc.page_count
+        doc.save(str(out), garbage=3, deflate=True)
+        return n

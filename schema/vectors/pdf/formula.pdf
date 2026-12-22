@@ -1,0 +1,40 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [3 0 R] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources 5 0 R /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 784 >>
+stream
+BT 1 0 0 1 72 700 Tm /F2 16 Tf 0 Ts (Flow Through a Pipe) Tj ET
+BT 1 0 0 1 72 668 Tm /F1 10 Tf 0 Ts (The flow rate depends on the width of the pipe and on the speed of the water.) Tj ET
+BT 1 0 0 1 72 654 Tm /F1 10 Tf 0 Ts (For a round pipe we use the following relation.) Tj ET
+BT 1 0 0 1 250 616 Tm /F3 14 Tf 0 Ts (Q) Tj /F1 14 Tf 0 Ts ( = ) Tj /F4 14 Tf 0 Ts (p) Tj /F3 14 Tf 0 Ts ( r) Tj /F3 9 Tf 6 Ts (2) Tj /F3 14 Tf 0 Ts ( v) Tj ET
+BT 1 0 0 1 520 616 Tm /F1 10 Tf 0 Ts (\(1\)) Tj ET
+BT 1 0 0 1 72 572 Tm /F1 10 Tf 0 Ts (Here ) Tj /F3 10 Tf 0 Ts (r) Tj /F1 10 Tf 0 Ts ( is the radius of the pipe and ) Tj /F3 10 Tf 0 Ts (v) Tj /F1 10 Tf 0 Ts ( is the mean speed of the water.) Tj ET
+BT 1 0 0 1 72 538 Tm /F1 10 Tf 0 Ts (Measure the radius twice and use the smaller value.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> /F3 << /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >> /F4 << /Type /Font /Subtype /Type1 /BaseFont /Symbol >> >> >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000225 00000 n 
+0000001060 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<8ba9ef653820033986ca0845406f0655> <8ba9ef653820033986ca0845406f0655>] >>
+startxref
+1415
+%%EOF

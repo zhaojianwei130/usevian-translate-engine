@@ -1,0 +1,75 @@
+{
+  "valid": [
+    {
+      "name": "切段对不上",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "code": "segmentation_drift",
+        "retryable": false,
+        "message": "第 2 块有 3 段对不上，首个为 p21-4"
+      }
+    },
+    {
+      "name": "超时",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "code": "timeout",
+        "retryable": true,
+        "message": "处理到第 40 页，共 120 页"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "错误码不认识",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "code": "unknown",
+        "retryable": false,
+        "message": "第 2 块有 3 段对不上，首个为 p21-4"
+      }
+    },
+    {
+      "name": "切段对不上却标为可重试",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "code": "segmentation_drift",
+        "retryable": true,
+        "message": "第 2 块有 3 段对不上，首个为 p21-4"
+      }
+    },
+    {
+      "name": "超时却标为不可重试",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "code": "timeout",
+        "retryable": false,
+        "message": "第 2 块有 3 段对不上，首个为 p21-4"
+      }
+    },
+    {
+      "name": "说明超过 500 字",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "code": "segmentation_drift",
+        "retryable": false,
+        "message": "长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长长"
+      }
+    },
+    {
+      "name": "缺说明",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "code": "segmentation_drift",
+        "retryable": false
+      }
+    }
+  ]
+}

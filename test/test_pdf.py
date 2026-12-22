@@ -1,0 +1,138 @@
+import pymupdf
+import pytest
+
+from translate_engine.model import EngineError
+from translate_engine.pdf import (
+    chunk_ranges,
+    make_dual,
+    merge,
+    open_pdf,
+    page_box,
+    probe,
+    write_chunk,
+)
+
+
+def test_探测普通文件(make_pdf):
+    r = probe(make_pdf(3))
+    assert r["page_count"] == 3
+    assert r["encrypted"] is False
+    assert r["scanned_pages"] == 0
+    assert r["char_count"] > 500
+    assert r["permissions"] == {"modify": True, "copy": True}
+
+
+def test_要口令才能打开的文件_探测和打开都报加密(make_pdf, tmp_path):
+    out = tmp_path / "locked.pdf"
+    with pymupdf.open(make_pdf(1)) as d:
+        d.save(out, encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="test", owner_pw="test")
+    for f in (probe, open_pdf):
+        with pytest.raises(EngineError, match="encrypted"):
+            f(out)
+
+
+@pytest.mark.parametrize("data", [b"", b"not a pdf", b"%PDF-1.7\n%%EOF"])
+def test_损坏文件(tmp_path, data):
+    f = tmp_path / "bad.pdf"
+    f.write_bytes(data)
+    with pytest.raises(EngineError, match="corrupted"):
+        probe(f)
+
+
+def test_整页图片算扫描页_有文字的不算(make_pdf, tmp_path):
+    with pymupdf.open(make_pdf(2)) as d:
+        pix = d[0].get_pixmap(dpi=40)
+        page = d.new_page()
+        page.insert_image(page.rect, pixmap=pix)
+        d.save(tmp_path / "scan.pdf")
+    assert probe(tmp_path / "scan.pdf")["scanned_pages"] == 1
+
+
+def test_切块边界():
+    assert chunk_ranges(1, 20) == [(1, 1)]
+    assert chunk_ranges(40, 20) == [(1, 20), (21, 40)]
+    assert chunk_ranges(41, 20)[-1] == (41, 41)
+
+
+def test_分块再合并_页数文字和目录不变(make_pdf, tmp_path):
+    src = make_pdf(5)
+    parts = []
+    for n, (a, b) in enumerate(chunk_ranges(5, 2)):
+        write_chunk(src, a, b, tmp_path / f"{n}.pdf")
+        parts.append((tmp_path / f"{n}.pdf", list(range(b - a + 1))))
+    out = tmp_path / "all.pdf"
+    with pymupdf.open(src) as d:
+        assert merge(parts, out, d.get_toc()) == 5
+        with pymupdf.open(out) as m:
+            assert [p.get_text() for p in m] == [p.get_text() for p in d]
+            assert m.get_toc() == d.get_toc()
+
+
+def test_合并时可以跳页(make_pdf, tmp_path):
+    out = tmp_path / "some.pdf"
+    assert merge([(make_pdf(5), [0, 2, 3])], out) == 3
+    with pymupdf.open(out) as m:
+        assert ["Section 1" in m[0].get_text(), "Section 3" in m[1].get_text()] == [True, True]
+
+
+@pytest.mark.parametrize("rotation", [90, 180, 270])
+def test_靠旋转才正的页先摆正_外观不变_外框能换算回去(tmp_path, rotation):
+    src, out = tmp_path / "r.pdf", tmp_path / "part.pdf"
+    text = "Read the manual before you start."
+    with pymupdf.open() as d:
+        page = d.new_page()
+        at = {90: (300, 600), 180: (400, 300), 270: (300, 200)}[rotation]
+        page.insert_text(at, text, rotate=rotation)
+        # 原点不在零，再加裁剪框：两者都曾让换算出错
+        d.xref_set_key(page.xref, "MediaBox", "[-20 -30 640 842]")
+        d.xref_set_key(page.xref, "CropBox", "[10 20 600 800]")
+        d.xref_set_key(page.xref, "Rotate", str(rotation))
+        d.save(src)
+    turned = write_chunk(src, 1, 1, out)
+
+    def place(page):
+        box = page.search_for(text)[0]  # PyMuPDF 的文字坐标不随旋转属性变
+        left, _, _, top = page_box(page)
+        return (left + box.x0, top - box.y1, left + box.x1, top - box.y0)
+
+    with pymupdf.open(src) as a, pymupdf.open(out) as b:
+        assert b[0].rotation == 0
+        assert b[0].get_text("dict")["blocks"][0]["lines"][0]["dir"] == (1, 0)
+        assert b[0].rect == a[0].rect
+        x, y = (p[0].get_pixmap(dpi=72).samples for p in (a, b))
+        assert sum(abs(i - j) > 64 for i, j in zip(x, y, strict=True)) < len(x) / 1000
+        assert turned[1].back(place(b[0])) == pytest.approx(place(a[0]), abs=0.6)
+
+
+def test_旋转后显示成侧放的页不动它(tmp_path):
+    src = tmp_path / "s.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page()
+        page.insert_text((72, 72), "Read the manual before you start.")
+        page.set_rotation(90)
+        d.save(src)
+    assert write_chunk(src, 1, 1, tmp_path / "p.pdf") == {}
+
+
+@pytest.mark.parametrize("first", [False, True])
+def test_双语拼页_左右等高对齐_裁掉的内容不露出来(tmp_path, first):
+    for name, word in (("a", "Original"), ("b", "Changed")):
+        with pymupdf.open() as d:
+            page = d.new_page()
+            page.insert_text((100, 200), word)
+            page.insert_text((100, 20), "CROPMARK")
+            page.set_cropbox(pymupdf.Rect(50, 50, 550, 750))
+            d.new_page()  # 空白页也要能拼
+            d.save(tmp_path / f"{name}.pdf")
+    out = tmp_path / "dual.pdf"
+    make_dual(
+        tmp_path / "a.pdf", tmp_path / "b.pdf", out, alternating=False, translated_first=first
+    )
+    with pymupdf.open(out) as d:
+        assert d.page_count == 2
+        assert (d[0].rect.width, d[0].rect.height) == (1000, 700)
+        a, b = d[0].search_for("Original")[0], d[0].search_for("Changed")[0]
+        assert (a.x0, b.x0) == pytest.approx((550, 50) if first else (50, 550), abs=0.1)
+        assert a.y0 == pytest.approx(b.y0, abs=0.1)
+        assert max(d[0].get_pixmap(clip=(0, 0, 1000, 60)).samples) == 255
+        assert min(d[0].get_pixmap(clip=(0, 0, 1000, 60)).samples) == 255

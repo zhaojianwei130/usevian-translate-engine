@@ -1,0 +1,916 @@
+{
+  "about": "通过 Schema 之后还要查的规则，见 CONTRACT.md 第 11 节。每例取 base，按 set 逐条把 JSON 指针处的值换掉（末尾是 - 时为追加），再做 check 指定的检查；expect 是应报出的规则名，去重后按字母排序，空数组为通过。",
+  "base": {
+    "job": {
+      "contract": 1,
+      "job_id": "job_render_2",
+      "tenant_id": "tn_example",
+      "kind": "render",
+      "input": {
+        "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+        "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+        "bytes": 1990
+      },
+      "parse": {
+        "engine_version": "1.0.0",
+        "lang_in": "en",
+        "ocr_mode": "off",
+        "chunk_pages": 2,
+        "min_text_length": 1
+      },
+      "segments": {
+        "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+        "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+        "bytes": 2396
+      },
+      "translations": {
+        "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+        "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+        "bytes": 1012
+      },
+      "render": {
+        "lang_out": "zh-CN",
+        "outputs": ["mono"],
+        "dual_mode": "side_by_side",
+        "translated_first": false,
+        "font_family": "auto",
+        "pages": [1, 3]
+      },
+      "output_urls": {
+        "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+        "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+      },
+      "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+      "callback_token": "47f0d65262e6319cc8285e8505cac82fe0745e8f9fa0f51709b6475b0c66e895",
+      "timeout_ms": 900000
+    },
+    "segments": {
+      "contract": 1,
+      "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+      "page_count": 3,
+      "pages": [
+        {
+          "page": 1,
+          "box": [0, 0, 612, 792],
+          "rotation": 0
+        },
+        {
+          "page": 2,
+          "box": [0, 0, 612, 792],
+          "rotation": 0
+        },
+        {
+          "page": 3,
+          "box": [10, 20, 602, 782],
+          "rotation": 90
+        }
+      ],
+      "chunks": [
+        {
+          "index": 0,
+          "first_page": 1,
+          "last_page": 2
+        },
+        {
+          "index": 1,
+          "first_page": 3,
+          "last_page": 3
+        }
+      ],
+      "segments": [
+        {
+          "id": "p1-1",
+          "page": 1,
+          "order": 1,
+          "flow": null,
+          "kind": "title",
+          "bbox": [72, 700, 300.5, 718],
+          "source": "Water quality notes",
+          "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+          "skip": null
+        },
+        {
+          "id": "p1-2",
+          "page": 1,
+          "order": 2,
+          "flow": null,
+          "kind": "text",
+          "bbox": [72, 640, 290.12, 690],
+          "source": "The value {v1} is <style id='1'>stable</style>.",
+          "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+          "skip": null
+        },
+        {
+          "id": "p1-4",
+          "page": 1,
+          "order": 3,
+          "flow": 1,
+          "kind": "text",
+          "bbox": [72, 80, 290, 120],
+          "source": "If the pump stops, call the office and",
+          "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+          "skip": null
+        },
+        {
+          "id": "p1-3",
+          "page": 1,
+          "order": 4,
+          "flow": null,
+          "kind": "marginal",
+          "bbox": [280, 30, 320, 40],
+          "source": "Page 1",
+          "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+          "skip": null
+        },
+        {
+          "id": "p2-1",
+          "page": 2,
+          "order": 5,
+          "flow": 1,
+          "kind": "text",
+          "bbox": [72, 700, 290, 720],
+          "source": "wait for the engineer.",
+          "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+          "skip": null
+        },
+        {
+          "id": "p2-2",
+          "page": 2,
+          "order": 6,
+          "flow": null,
+          "kind": "loose_line",
+          "bbox": [80, 500, 120, 510],
+          "source": "North gate",
+          "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+          "skip": null
+        },
+        {
+          "id": "p2-3",
+          "page": 2,
+          "order": 7,
+          "flow": null,
+          "kind": "loose_line",
+          "bbox": [210, 500, 230, 510],
+          "source": "7.2",
+          "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+          "skip": "no_words"
+        },
+        {
+          "id": "p2-4",
+          "page": 2,
+          "order": 8,
+          "flow": null,
+          "kind": "text",
+          "bbox": [72, 400, 290, 410],
+          "source": "See the list below.",
+          "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+          "skip": null
+        },
+        {
+          "id": "p3-1",
+          "page": 3,
+          "order": 9,
+          "flow": null,
+          "kind": "text",
+          "bbox": [72, 700, 290, 710],
+          "source": "See the list below.",
+          "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+          "skip": null
+        }
+      ],
+      "objects": [
+        {
+          "page": 1,
+          "kind": "formula",
+          "bbox": [200, 560, 400, 590]
+        },
+        {
+          "page": 2,
+          "kind": "table",
+          "bbox": [72, 480, 520, 620]
+        }
+      ]
+    },
+    "translations": {
+      "contract": 1,
+      "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+      "items": [
+        {
+          "id": "p1-1",
+          "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+          "text": "水质记录"
+        },
+        {
+          "id": "p1-2",
+          "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+          "text": "数值 {v1} 是<style id='1'>稳定的</style>。"
+        },
+        {
+          "id": "p1-4",
+          "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+          "text": "水泵停转时，请致电办公室，"
+        },
+        {
+          "id": "p1-3",
+          "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+          "text": "第 1 页"
+        },
+        {
+          "id": "p2-1",
+          "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+          "text": "等工程师到场。"
+        },
+        {
+          "id": "p2-2",
+          "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+          "text": "North gate"
+        },
+        {
+          "id": "p3-1",
+          "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+          "text": "见下表。"
+        }
+      ]
+    },
+    "layout": {
+      "contract": 1,
+      "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+      "items": [
+        {
+          "id": "p1-1",
+          "bbox": [72, 700, 300.5, 718],
+          "font_scale": 1,
+          "overflow": false,
+          "status": "translated",
+          "placed_sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+        },
+        {
+          "id": "p1-2",
+          "bbox": [72, 640, 290.12, 690],
+          "font_scale": 0.92,
+          "overflow": false,
+          "status": "translated",
+          "placed_sha256": "f57cdba8f72cbd0ec18ae70871e50851a08a0597cacf05eb5016fbac1333cf9a"
+        },
+        {
+          "id": "p1-4",
+          "bbox": [72, 80, 290, 120],
+          "font_scale": 0.5,
+          "overflow": true,
+          "status": "translated",
+          "placed_sha256": "9c4a357954ad2b33dfa3e3de17aabf8533bda60dc3a09caa018560a4c93759e4"
+        },
+        {
+          "id": "p1-3",
+          "bbox": [280, 30, 320, 40],
+          "font_scale": 1,
+          "overflow": false,
+          "status": "translated",
+          "placed_sha256": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+        },
+        {
+          "id": "p2-1",
+          "bbox": [72, 700, 290, 720],
+          "font_scale": 1,
+          "overflow": false,
+          "status": "translated",
+          "placed_sha256": "22cc376b0b82fabd4e24289242c92637ca168429512ef2a0db8d2486ae4722ff"
+        },
+        {
+          "id": "p2-2",
+          "bbox": [80, 500, 120, 510],
+          "font_scale": 1,
+          "overflow": false,
+          "status": "translated",
+          "placed_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b"
+        },
+        {
+          "id": "p2-3",
+          "bbox": [210, 500, 230, 510],
+          "font_scale": 1,
+          "overflow": false,
+          "status": "untranslated",
+          "placed_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58"
+        },
+        {
+          "id": "p2-4",
+          "bbox": [72, 400, 290, 410],
+          "font_scale": 1,
+          "overflow": false,
+          "status": "untranslated",
+          "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+        },
+        {
+          "id": "p3-1",
+          "bbox": [72, 700, 290, 710],
+          "font_scale": 1,
+          "overflow": false,
+          "status": "rejected",
+          "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+        }
+      ],
+      "objects": [
+        {
+          "page": 1,
+          "kind": "formula",
+          "bbox": [200, 560, 400, 590]
+        }
+      ]
+    },
+    "pages": null
+  },
+  "cases": [
+    {
+      "name": "作业合规",
+      "check": "job",
+      "set": [],
+      "expect": []
+    },
+    {
+      "name": "要两种 PDF 却只给一个地址",
+      "check": "job",
+      "set": [
+        {
+          "path": "/job/render/outputs",
+          "value": ["mono", "dual"]
+        }
+      ],
+      "expect": ["outputs_mismatch"]
+    },
+    {
+      "name": "页号没有升序",
+      "check": "job",
+      "set": [
+        {
+          "path": "/job/render/pages",
+          "value": [3, 1]
+        }
+      ],
+      "expect": ["pages_not_ascending"]
+    },
+    {
+      "name": "回调地址的空间不对",
+      "check": "job",
+      "set": [
+        {
+          "path": "/job/callback_url",
+          "value": "https://translate.example.com/internal/engine/t/tn_other"
+        }
+      ],
+      "expect": ["callback_path_mismatch"]
+    },
+    {
+      "name": "段清单合规",
+      "check": "segments",
+      "set": [],
+      "expect": []
+    },
+    {
+      "name": "页面信息少了最后一页",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/pages",
+          "value": [
+            {
+              "page": 1,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 2,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            }
+          ]
+        }
+      ],
+      "expect": ["pages_invalid"]
+    },
+    {
+      "name": "页面信息多出一页",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/pages",
+          "value": [
+            {
+              "page": 1,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 2,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 3,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 4,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            }
+          ]
+        }
+      ],
+      "expect": ["pages_invalid"]
+    },
+    {
+      "name": "页面信息没有按页号排",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/pages",
+          "value": [
+            {
+              "page": 2,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 1,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 3,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            }
+          ]
+        }
+      ],
+      "expect": ["pages_invalid"]
+    },
+    {
+      "name": "页面的可见范围宽度为零",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/pages/0/box",
+          "value": [72, 0, 72, 792]
+        }
+      ],
+      "expect": ["pages_invalid"]
+    },
+    {
+      "name": "块之间漏了一页",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/chunks/0/last_page",
+          "value": 1
+        }
+      ],
+      "expect": ["chunks_invalid"]
+    },
+    {
+      "name": "解析摘要与参数不符",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/extraction_digest",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expect": ["extraction_digest_mismatch"]
+    },
+    {
+      "name": "段编号重复",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/1/id",
+          "value": "p1-1"
+        }
+      ],
+      "expect": ["id_duplicate"]
+    },
+    {
+      "name": "段编号的页与 page 不符",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/8/id",
+          "value": "p2-9"
+        }
+      ],
+      "expect": ["id_mismatch"]
+    },
+    {
+      "name": "次序不连续",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/8/order",
+          "value": 10
+        }
+      ],
+      "expect": ["order_invalid"]
+    },
+    {
+      "name": "页号超出总页数",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/objects/0/page",
+          "value": 4
+        }
+      ],
+      "expect": ["page_out_of_range"]
+    },
+    {
+      "name": "外框左右颠倒",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/0/bbox",
+          "value": [300, 700, 72, 718]
+        }
+      ],
+      "expect": ["bbox_invalid"]
+    },
+    {
+      "name": "接续只有一段",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/4/flow",
+          "value": null
+        }
+      ],
+      "expect": ["flow_invalid"]
+    },
+    {
+      "name": "接续跨了块",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/8/flow",
+          "value": 1
+        }
+      ],
+      "expect": ["flow_invalid"]
+    },
+    {
+      "name": "原文摘要不符",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/0/source",
+          "value": "Water quality note"
+        }
+      ],
+      "expect": ["source_sha256_mismatch"]
+    },
+    {
+      "name": "样式没有配对却没标 skip",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/0/source",
+          "value": "Half {v1} <style id='1'>open"
+        },
+        {
+          "path": "/segments/segments/0/source_sha256",
+          "value": "2528d682562658b20432ab10c6c73b31f1d732e8dbba931ce7e6e12d5b2fe832"
+        }
+      ],
+      "expect": ["skip_invalid"]
+    },
+    {
+      "name": "样式没有配对并已标 skip",
+      "check": "segments",
+      "set": [
+        {
+          "path": "/segments/segments/0/source",
+          "value": "Half {v1} <style id='1'>open"
+        },
+        {
+          "path": "/segments/segments/0/source_sha256",
+          "value": "2528d682562658b20432ab10c6c73b31f1d732e8dbba931ce7e6e12d5b2fe832"
+        },
+        {
+          "path": "/segments/segments/0/skip",
+          "value": "placeholder_conflict"
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "译文合规",
+      "check": "translations",
+      "set": [],
+      "expect": []
+    },
+    {
+      "name": "译文属于另一次解析",
+      "check": "translations",
+      "set": [
+        {
+          "path": "/translations/extraction_digest",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expect": ["extraction_digest_mismatch"]
+    },
+    {
+      "name": "译文的段不在清单里",
+      "check": "translations",
+      "set": [
+        {
+          "path": "/translations/items/0/id",
+          "value": "p1-9"
+        }
+      ],
+      "expect": ["id_unknown"]
+    },
+    {
+      "name": "同一段给了两条译文",
+      "check": "translations",
+      "set": [
+        {
+          "path": "/translations/items/-",
+          "value": {
+            "id": "p1-1",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "text": "水质说明"
+          }
+        }
+      ],
+      "expect": ["id_duplicate"]
+    },
+    {
+      "name": "译文按旧原文翻译",
+      "check": "translations",
+      "set": [
+        {
+          "path": "/translations/items/0/source_sha256",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "expect": ["source_sha256_mismatch"]
+    },
+    {
+      "name": "给不接受译文的段送了译文",
+      "check": "translations",
+      "set": [
+        {
+          "path": "/translations/items/-",
+          "value": {
+            "id": "p2-3",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "text": "7.2"
+          }
+        }
+      ],
+      "expect": ["segment_skipped"]
+    },
+    {
+      "name": "版面报告合规",
+      "check": "layout",
+      "set": [],
+      "expect": []
+    },
+    {
+      "name": "只输出两页的版面报告合规",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout",
+          "value": {
+            "contract": 1,
+            "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+            "items": [
+              {
+                "id": "p1-1",
+                "bbox": [72, 700, 300.5, 718],
+                "font_scale": 1,
+                "overflow": false,
+                "status": "translated",
+                "placed_sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+              },
+              {
+                "id": "p1-2",
+                "bbox": [72, 640, 290.12, 690],
+                "font_scale": 0.92,
+                "overflow": false,
+                "status": "translated",
+                "placed_sha256": "f57cdba8f72cbd0ec18ae70871e50851a08a0597cacf05eb5016fbac1333cf9a"
+              },
+              {
+                "id": "p1-4",
+                "bbox": [72, 80, 290, 120],
+                "font_scale": 0.5,
+                "overflow": true,
+                "status": "translated",
+                "placed_sha256": "9c4a357954ad2b33dfa3e3de17aabf8533bda60dc3a09caa018560a4c93759e4"
+              },
+              {
+                "id": "p1-3",
+                "bbox": [280, 30, 320, 40],
+                "font_scale": 1,
+                "overflow": false,
+                "status": "translated",
+                "placed_sha256": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+              },
+              {
+                "id": "p3-1",
+                "bbox": [72, 700, 290, 710],
+                "font_scale": 1,
+                "overflow": false,
+                "status": "rejected",
+                "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+              }
+            ],
+            "objects": [
+              {
+                "page": 1,
+                "kind": "formula",
+                "bbox": [200, 560, 400, 590]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/pages",
+          "value": [1, 3]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "报告里有没输出的页",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/pages",
+          "value": [1, 3]
+        }
+      ],
+      "expect": ["items_mismatch"]
+    },
+    {
+      "name": "报告漏了一段",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/items",
+          "value": [
+            {
+              "id": "p1-1",
+              "bbox": [72, 700, 300.5, 718],
+              "font_scale": 1,
+              "overflow": false,
+              "status": "translated",
+              "placed_sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+            },
+            {
+              "id": "p1-2",
+              "bbox": [72, 640, 290.12, 690],
+              "font_scale": 0.92,
+              "overflow": false,
+              "status": "translated",
+              "placed_sha256": "f57cdba8f72cbd0ec18ae70871e50851a08a0597cacf05eb5016fbac1333cf9a"
+            },
+            {
+              "id": "p1-4",
+              "bbox": [72, 80, 290, 120],
+              "font_scale": 0.5,
+              "overflow": true,
+              "status": "translated",
+              "placed_sha256": "9c4a357954ad2b33dfa3e3de17aabf8533bda60dc3a09caa018560a4c93759e4"
+            },
+            {
+              "id": "p1-3",
+              "bbox": [280, 30, 320, 40],
+              "font_scale": 1,
+              "overflow": false,
+              "status": "translated",
+              "placed_sha256": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+            },
+            {
+              "id": "p2-1",
+              "bbox": [72, 700, 290, 720],
+              "font_scale": 1,
+              "overflow": false,
+              "status": "translated",
+              "placed_sha256": "22cc376b0b82fabd4e24289242c92637ca168429512ef2a0db8d2486ae4722ff"
+            },
+            {
+              "id": "p2-2",
+              "bbox": [80, 500, 120, 510],
+              "font_scale": 1,
+              "overflow": false,
+              "status": "translated",
+              "placed_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b"
+            },
+            {
+              "id": "p2-3",
+              "bbox": [210, 500, 230, 510],
+              "font_scale": 1,
+              "overflow": false,
+              "status": "untranslated",
+              "placed_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58"
+            },
+            {
+              "id": "p2-4",
+              "bbox": [72, 400, 290, 410],
+              "font_scale": 1,
+              "overflow": false,
+              "status": "untranslated",
+              "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+            }
+          ]
+        }
+      ],
+      "expect": ["items_mismatch"]
+    },
+    {
+      "name": "报告里的外框上下颠倒",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/items/0/bbox",
+          "value": [72, 718, 300, 700]
+        }
+      ],
+      "expect": ["bbox_invalid"]
+    },
+    {
+      "name": "两段的译文放反了",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/items/0/placed_sha256",
+          "value": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+        },
+        {
+          "path": "/layout/items/3/placed_sha256",
+          "value": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+        }
+      ],
+      "expect": ["status_mismatch"]
+    },
+    {
+      "name": "没有译文却说已翻译",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/items/7/status",
+          "value": "translated"
+        }
+      ],
+      "expect": ["status_mismatch"]
+    },
+    {
+      "name": "保留了原文却说已翻译",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/items/8/status",
+          "value": "translated"
+        }
+      ],
+      "expect": ["status_mismatch"]
+    },
+    {
+      "name": "占位符不符的译文被放了进去",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/translations/items/1/text",
+          "value": "数值稳定。"
+        },
+        {
+          "path": "/layout/items/1/placed_sha256",
+          "value": "fc7944d3b684598d673dd3866f67b3467b22e14557b0defcd86752f81a2ac31e"
+        }
+      ],
+      "expect": ["status_mismatch"]
+    },
+    {
+      "name": "占位符不符的译文被拒绝",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/translations/items/1/text",
+          "value": "数值稳定。"
+        },
+        {
+          "path": "/layout/items/1/placed_sha256",
+          "value": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216"
+        },
+        {
+          "path": "/layout/items/1/status",
+          "value": "rejected"
+        }
+      ],
+      "expect": []
+    }
+  ]
+}

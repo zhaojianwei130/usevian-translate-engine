@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:usevian:translate-engine:1:job",
+  "title": "作业",
+  "description": "领取接口返回的完整作业",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "job_id",
+    "tenant_id",
+    "kind",
+    "input",
+    "callback_url",
+    "callback_token",
+    "timeout_ms"
+  ],
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "job_id": {
+      "$ref": "#/$defs/opaque_id"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/opaque_id"
+    },
+    "kind": {
+      "enum": ["probe", "extract", "render"]
+    },
+    "input": {
+      "$ref": "#/$defs/remote_file",
+      "description": "原 PDF"
+    },
+    "parse": {
+      "$ref": "#/$defs/parse",
+      "description": "决定切段的参数，全部参与解析摘要；同一份文件的 extract 与 render 必须逐字相同"
+    },
+    "segments": {
+      "$ref": "#/$defs/remote_json",
+      "description": "段清单 segments.json，仅 render。必须是 extract 产物的原样字节"
+    },
+    "translations": {
+      "$ref": "#/$defs/remote_json",
+      "description": "译文 translations.json，仅 render"
+    },
+    "render": {
+      "$ref": "#/$defs/render",
+      "description": "仅 render"
+    },
+    "output_urls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "segments": {
+          "$ref": "#/$defs/https_url"
+        },
+        "mono": {
+          "$ref": "#/$defs/https_url"
+        },
+        "dual": {
+          "$ref": "#/$defs/https_url"
+        },
+        "layout": {
+          "$ref": "#/$defs/https_url"
+        }
+      },
+      "description": "产物的上传地址，用 PUT"
+    },
+    "callback_url": {
+      "$ref": "#/$defs/https_url",
+      "description": "回调基地址，后面接 /progress、/done、/failed"
+    },
+    "callback_token": {
+      "description": "64 位小写十六进制，见 CONTRACT.md 第 9 节",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+    },
+    "timeout_ms": {
+      "description": "从领取成功算起的作业时限",
+      "type": "integer",
+      "minimum": 60000,
+      "maximum": 1800000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "probe"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parse": false,
+          "segments": false,
+          "translations": false,
+          "render": false,
+          "output_urls": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "extract"
+          }
+        }
+      },
+      "then": {
+        "required": ["parse", "output_urls"],
+        "properties": {
+          "segments": false,
+          "translations": false,
+          "render": false,
+          "output_urls": {
+            "required": ["segments"],
+            "properties": {
+              "mono": false,
+              "dual": false,
+              "layout": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "render"
+          }
+        }
+      },
+      "then": {
+        "required": ["parse", "segments", "translations", "render", "output_urls"],
+        "properties": {
+          "output_urls": {
+            "required": ["layout"],
+            "properties": {
+              "segments": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "contract": {
+      "description": "契约版本，本版固定为 1",
+      "const": 1
+    },
+    "opaque_id": {
+      "description": "作业编号或空间编号",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$(?!\\n)"
+    },
+    "sha256": {
+      "description": "SHA-256，64 位小写十六进制",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+    },
+    "https_url": {
+      "description": "只接受 https",
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^https://[!-~]+$(?!\\n)"
+    },
+    "language": {
+      "description": "BCP 47 语言代码，大小写固定，如 en、zh-CN、zh-Hans",
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-[A-Z]{2})?$(?!\\n)"
+    },
+    "engine_version": {
+      "description": "引擎版本。凡是可能改变切段的变化都要换版本号",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$(?!\\n)"
+    },
+    "page": {
+      "description": "原文件里的页号，从 1 开始",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    },
+    "remote_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "sha256", "bytes"],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 52428800
+        }
+      }
+    },
+    "remote_json": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "sha256", "bytes"],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/https_url"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        }
+      }
+    },
+    "parse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine_version", "lang_in", "ocr_mode", "chunk_pages", "min_text_length"],
+      "properties": {
+        "engine_version": {
+          "$ref": "#/$defs/engine_version"
+        },
+        "lang_in": {
+          "$ref": "#/$defs/language"
+        },
+        "ocr_mode": {
+          "description": "on：按扫描件处理，输入须已带不可见文字层",
+          "enum": ["off", "on"]
+        },
+        "chunk_pages": {
+          "description": "每块页数",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "min_text_length": {
+          "description": "短于这个字符数的段不收录",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lang_out", "outputs", "dual_mode", "translated_first", "font_family"],
+      "properties": {
+        "lang_out": {
+          "$ref": "#/$defs/language"
+        },
+        "pages": {
+          "description": "只输出这些页，升序；省略为全部",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/page"
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "enum": ["mono", "dual"]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "dual_mode": {
+          "description": "side_by_side：左右对照；alternating：逐页交替",
+          "enum": ["side_by_side", "alternating"]
+        },
+        "translated_first": {
+          "description": "译文在左，或译文页在前",
+          "type": "boolean"
+        },
+        "font_family": {
+          "enum": ["auto", "serif", "sans"]
+        }
+      }
+    }
+  }
+}

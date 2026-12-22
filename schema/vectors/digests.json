@@ -1,0 +1,90 @@
+{
+  "text": [
+    {
+      "name": "英文",
+      "text": "Water quality notes",
+      "utf8_hex": "5761746572207175616c697479206e6f746573",
+      "sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e"
+    },
+    {
+      "name": "中文",
+      "text": "水质记录",
+      "utf8_hex": "e6b0b4e8b4a8e8aeb0e5bd95",
+      "sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+    },
+    {
+      "name": "含占位符",
+      "text": "The value {v1} is <style id='1'>stable</style>.",
+      "utf8_hex": "5468652076616c7565207b76317d206973203c7374796c652069643d2731273e737461626c653c2f7374796c653e2e",
+      "sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216"
+    },
+    {
+      "name": "基本平面以外的字符",
+      "text": "𠮷野家 🙂",
+      "utf8_hex": "f0a0aeb7e9878ee5aeb620f09f9982",
+      "sha256": "a32f341c0e35cb498785fc2e16b055e3782afb7342851a2f8a3c534b8b8a8f3c"
+    },
+    {
+      "name": "é 是一个字符",
+      "text": "café",
+      "utf8_hex": "636166c3a9",
+      "sha256": "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e"
+    },
+    {
+      "name": "é 是字母加重音符，摘要与上一条不同",
+      "text": "café",
+      "utf8_hex": "63616665cc81",
+      "sha256": "81ef060bcd98adc7824eb5c1ada83c32491b16018e11e79f00ab9d09e04b015a"
+    },
+    {
+      "name": "首尾空格保留",
+      "text": " a ",
+      "utf8_hex": "206120",
+      "sha256": "cbf7f30004f3667cb093b3c7b55169a90e3f0044f6ea3ff93d3f75427a72e377"
+    },
+    {
+      "name": "不换行空格不当作空格",
+      "text": "a b",
+      "utf8_hex": "61c2a062",
+      "sha256": "9507017c6d887511a5a6ac28ea7e3a438882576e1bd76fe3df27a336f49c263b"
+    },
+    {
+      "name": "含换行",
+      "text": "a\nb",
+      "utf8_hex": "610a62",
+      "sha256": "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"
+    },
+    {
+      "name": "含引号、反斜杠和尖括号，不做任何转义",
+      "text": "\"\\\" <b> &amp;",
+      "utf8_hex": "225c22203c623e2026616d703b",
+      "sha256": "760d11283d30351e79db4d78719f6b02b8ddf713e7d6fb21b3786b3f01d284ab"
+    }
+  ],
+  "extraction": [
+    {
+      "input_sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+      "parse": {
+        "engine_version": "1.0.0",
+        "lang_in": "en",
+        "ocr_mode": "off",
+        "chunk_pages": 2,
+        "min_text_length": 1
+      },
+      "canonical_text": "usevian-translate/extraction/v1\ninput_sha256=a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503\nengine_version=1.0.0\nlang_in=en\nocr_mode=off\nchunk_pages=2\nmin_text_length=1\n",
+      "sha256": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d"
+    },
+    {
+      "input_sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+      "parse": {
+        "engine_version": "1.2.0-rc.1+build.7",
+        "lang_in": "zh-Hans",
+        "ocr_mode": "on",
+        "chunk_pages": 10,
+        "min_text_length": 2
+      },
+      "canonical_text": "usevian-translate/extraction/v1\ninput_sha256=a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503\nengine_version=1.2.0-rc.1+build.7\nlang_in=zh-Hans\nocr_mode=on\nchunk_pages=10\nmin_text_length=2\n",
+      "sha256": "0a16c063447cf020bf7abbcfcefe5fcd8e494730aab4898826c8fcb46fb27209"
+    }
+  ]
+}

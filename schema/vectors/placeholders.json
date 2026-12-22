@@ -1,0 +1,141 @@
+{
+  "about": "signature 的写法见 CONTRACT.md 第 6.2 节；null 表示样式没有配对。",
+  "signatures": [
+    {
+      "name": "没有占位符",
+      "text": "Plain text",
+      "signature": []
+    },
+    {
+      "name": "公式和样式",
+      "text": "The value {v1} is <style id='1'>stable</style>.",
+      "signature": ["s1<root", "v1"]
+    },
+    {
+      "name": "编号可以是 0",
+      "text": "{v0}",
+      "signature": ["v0"]
+    },
+    {
+      "name": "同一编号出现两次",
+      "text": "{v1} and {v1}",
+      "signature": ["v1", "v1"]
+    },
+    {
+      "name": "嵌套样式",
+      "text": "<style id='1'>a <style id='2'>b</style></style>",
+      "signature": ["s1<root", "s2<1"]
+    },
+    {
+      "name": "样式里有公式",
+      "text": "<style id='3'>{v2}</style>",
+      "signature": ["s3<root", "v2"]
+    },
+    {
+      "name": "写法不完全相同的都是普通文字",
+      "text": "{V1} { v1 } {v01} {v} <style id=\"1\"> <style id='x'> </STYLE> <b>",
+      "signature": []
+    },
+    {
+      "name": "只有开头",
+      "text": "<style id='1'>a",
+      "signature": null
+    },
+    {
+      "name": "只有结尾",
+      "text": "a</style>",
+      "signature": null
+    },
+    {
+      "name": "先结尾后开头",
+      "text": "</style><style id='1'>",
+      "signature": null
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "照样保留",
+      "source": "The value {v1} is <style id='1'>stable</style>.",
+      "text": "数值 {v1} 是<style id='1'>稳定的</style>。",
+      "verdict": "ok"
+    },
+    {
+      "name": "次序可以变",
+      "source": "{v1} of {v2}",
+      "text": "{v2} 的 {v1}",
+      "verdict": "ok"
+    },
+    {
+      "name": "公式可以移进或移出样式",
+      "source": "The value {v1} is <style id='1'>stable</style>.",
+      "text": "<style id='1'>稳定的 {v1}</style>",
+      "verdict": "ok"
+    },
+    {
+      "name": "与原文相同",
+      "source": "The value {v1} is <style id='1'>stable</style>.",
+      "text": "The value {v1} is <style id='1'>stable</style>.",
+      "verdict": "ok"
+    },
+    {
+      "name": "公式丢失",
+      "source": "The value {v1} is <style id='1'>stable</style>.",
+      "text": "数值是<style id='1'>稳定的</style>。",
+      "verdict": "mismatch"
+    },
+    {
+      "name": "公式重复",
+      "source": "The value {v1} is <style id='1'>stable</style>.",
+      "text": "{v1}{v1}<style id='1'>稳定的</style>",
+      "verdict": "mismatch"
+    },
+    {
+      "name": "多出公式",
+      "source": "Plain",
+      "text": "{v1}",
+      "verdict": "mismatch"
+    },
+    {
+      "name": "编号改了",
+      "source": "{v1}",
+      "text": "{v2}",
+      "verdict": "mismatch"
+    },
+    {
+      "name": "写法变了等于丢失",
+      "source": "{v1}",
+      "text": "{ v1 }",
+      "verdict": "mismatch"
+    },
+    {
+      "name": "样式丢失",
+      "source": "The value {v1} is <style id='1'>stable</style>.",
+      "text": "数值 {v1} 是稳定的。",
+      "verdict": "mismatch"
+    },
+    {
+      "name": "并列的样式变成嵌套",
+      "source": "<style id='1'>a</style><style id='2'>b</style>",
+      "text": "<style id='1'>a<style id='2'>b</style></style>",
+      "verdict": "mismatch"
+    },
+    {
+      "name": "缺结尾",
+      "source": "The value {v1} is <style id='1'>stable</style>.",
+      "text": "数值 {v1} 是<style id='1'>稳定的。",
+      "verdict": "malformed"
+    },
+    {
+      "name": "先结尾后开头",
+      "source": "<style id='1'>a</style>",
+      "text": "</style>a<style id='1'>",
+      "verdict": "malformed"
+    },
+    {
+      "name": "原文里恰好出现的同样文字也要照样保留",
+      "source": "Type {v1} in the box.",
+      "text": "在框里输入 {v1}。",
+      "verdict": "ok"
+    }
+  ]
+}

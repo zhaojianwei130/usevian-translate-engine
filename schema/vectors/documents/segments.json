@@ -1,0 +1,2587 @@
+{
+  "valid": [
+    {
+      "name": "三页两块",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "一段文字都没有",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 1,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 1
+          }
+        ],
+        "segments": [],
+        "objects": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "没有块",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 1,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "chunks": [],
+        "segments": [],
+        "objects": []
+      }
+    },
+    {
+      "name": "超过 500 页",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 501,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 1
+          }
+        ],
+        "segments": [],
+        "objects": []
+      }
+    },
+    {
+      "name": "段编号少页号",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "段编号的次序有前导零",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-01",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "段编号末尾带换行",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1\n",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "外框只有三个数",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "原文为空",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "类别不认识",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "header",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "缺 skip",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e"
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "接续编号为 0",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": 0,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "次序是小数",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1.5,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "区域类别不认识",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "bullet",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "缺 pages",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "pages 为空",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "旋转不是 90 的倍数",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 45
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "旋转为负数",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": -90
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "可见范围只有三个数",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    },
+    {
+      "name": "页面信息缺旋转",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "page_count": 3,
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792]
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [10, 20, 602, 782],
+            "rotation": 90
+          }
+        ],
+        "chunks": [
+          {
+            "index": 0,
+            "first_page": 1,
+            "last_page": 2
+          },
+          {
+            "index": 1,
+            "first_page": 3,
+            "last_page": 3
+          }
+        ],
+        "segments": [
+          {
+            "id": "p1-1",
+            "page": 1,
+            "order": 1,
+            "flow": null,
+            "kind": "title",
+            "bbox": [72, 700, 300.5, 718],
+            "source": "Water quality notes",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "skip": null
+          },
+          {
+            "id": "p1-2",
+            "page": 1,
+            "order": 2,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 640, 290.12, 690],
+            "source": "The value {v1} is <style id='1'>stable</style>.",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "skip": null
+          },
+          {
+            "id": "p1-4",
+            "page": 1,
+            "order": 3,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 80, 290, 120],
+            "source": "If the pump stops, call the office and",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "skip": null
+          },
+          {
+            "id": "p1-3",
+            "page": 1,
+            "order": 4,
+            "flow": null,
+            "kind": "marginal",
+            "bbox": [280, 30, 320, 40],
+            "source": "Page 1",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "skip": null
+          },
+          {
+            "id": "p2-1",
+            "page": 2,
+            "order": 5,
+            "flow": 1,
+            "kind": "text",
+            "bbox": [72, 700, 290, 720],
+            "source": "wait for the engineer.",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "skip": null
+          },
+          {
+            "id": "p2-2",
+            "page": 2,
+            "order": 6,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [80, 500, 120, 510],
+            "source": "North gate",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "skip": null
+          },
+          {
+            "id": "p2-3",
+            "page": 2,
+            "order": 7,
+            "flow": null,
+            "kind": "loose_line",
+            "bbox": [210, 500, 230, 510],
+            "source": "7.2",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58",
+            "skip": "no_words"
+          },
+          {
+            "id": "p2-4",
+            "page": 2,
+            "order": 8,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 400, 290, 410],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          },
+          {
+            "id": "p3-1",
+            "page": 3,
+            "order": 9,
+            "flow": null,
+            "kind": "text",
+            "bbox": [72, 700, 290, 710],
+            "source": "See the list below.",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "skip": null
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          },
+          {
+            "page": 2,
+            "kind": "table",
+            "bbox": [72, 480, 520, 620]
+          }
+        ]
+      }
+    }
+  ]
+}

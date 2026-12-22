@@ -1,0 +1,797 @@
+{
+  "valid": [
+    {
+      "name": "探测",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "解析",
+      "data": {
+        "contract": 1,
+        "job_id": "job_extract_1",
+        "tenant_id": "tn_example",
+        "kind": "extract",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "output_urls": {
+          "segments": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "d6d540f9c96b082676850163151f5355632d23b5ef2badb29432a028cf85ead8",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "解析扫描件，原文为简体中文",
+      "data": {
+        "contract": 1,
+        "job_id": "job_extract_1",
+        "tenant_id": "tn_example",
+        "kind": "extract",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "zh-Hans",
+          "ocr_mode": "on",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "output_urls": {
+          "segments": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "d6d540f9c96b082676850163151f5355632d23b5ef2badb29432a028cf85ead8",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "排版，两种 PDF",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono", "dual"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto"
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "dual": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-dual",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "af5fd212b08f64a5aef08019233d242c7207aadf29b8652c95d12c1524a310f7",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "只输出第 1、3 页",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_2",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto",
+          "pages": [1, 3]
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "47f0d65262e6319cc8285e8505cac82fe0745e8f9fa0f51709b6475b0c66e895",
+        "timeout_ms": 900000
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "探测带了 parse",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000,
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        }
+      }
+    },
+    {
+      "name": "探测带了产物地址",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000,
+        "output_urls": {}
+      }
+    },
+    {
+      "name": "解析缺 parse",
+      "data": {
+        "contract": 1,
+        "job_id": "job_extract_1",
+        "tenant_id": "tn_example",
+        "kind": "extract",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "output_urls": {
+          "segments": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "d6d540f9c96b082676850163151f5355632d23b5ef2badb29432a028cf85ead8",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "解析带了 render",
+      "data": {
+        "contract": 1,
+        "job_id": "job_extract_1",
+        "tenant_id": "tn_example",
+        "kind": "extract",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "output_urls": {
+          "segments": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "d6d540f9c96b082676850163151f5355632d23b5ef2badb29432a028cf85ead8",
+        "timeout_ms": 900000,
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono", "dual"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto"
+        }
+      }
+    },
+    {
+      "name": "解析要求输出 PDF",
+      "data": {
+        "contract": 1,
+        "job_id": "job_extract_1",
+        "tenant_id": "tn_example",
+        "kind": "extract",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "output_urls": {
+          "segments": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "d6d540f9c96b082676850163151f5355632d23b5ef2badb29432a028cf85ead8",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "排版缺段清单",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono", "dual"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto"
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "dual": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-dual",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "af5fd212b08f64a5aef08019233d242c7207aadf29b8652c95d12c1524a310f7",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "排版缺译文",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono", "dual"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto"
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "dual": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-dual",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "af5fd212b08f64a5aef08019233d242c7207aadf29b8652c95d12c1524a310f7",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "排版缺版面报告的地址",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono", "dual"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto"
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "dual": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-dual"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "af5fd212b08f64a5aef08019233d242c7207aadf29b8652c95d12c1524a310f7",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "地址是 http",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "http://translate.example.com/a",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "原文件超过 50 MB",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 52428801
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "段清单超过 16 MiB",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 16777217
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono", "dual"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto"
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "dual": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-dual",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "af5fd212b08f64a5aef08019233d242c7207aadf29b8652c95d12c1524a310f7",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "摘要是大写",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "A8F00444E526F572BBBD01718409E785536D87449352B6B506F9BA102DD6A503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "页号从 0 开始",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_2",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto",
+          "pages": [0]
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "47f0d65262e6319cc8285e8505cac82fe0745e8f9fa0f51709b6475b0c66e895",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "页号重复",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_2",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto",
+          "pages": [1, 1]
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "47f0d65262e6319cc8285e8505cac82fe0745e8f9fa0f51709b6475b0c66e895",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "页号列表为空",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_2",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": ["mono"],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto",
+          "pages": []
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "47f0d65262e6319cc8285e8505cac82fe0745e8f9fa0f51709b6475b0c66e895",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "没有要求任何 PDF",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "tenant_id": "tn_example",
+        "kind": "render",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "en",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "segments": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments",
+          "sha256": "29ceca1dd9a85e1015186871b00269153f25d9e8b3021055b5cb34a82d47cad1",
+          "bytes": 2396
+        },
+        "translations": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-translations",
+          "sha256": "f74fd35d354fefc8de6c60347f93a9620314a5ec7fbf1100e3a58abfd71222d3",
+          "bytes": 1012
+        },
+        "render": {
+          "lang_out": "zh-CN",
+          "outputs": [],
+          "dual_mode": "side_by_side",
+          "translated_first": false,
+          "font_family": "auto"
+        },
+        "output_urls": {
+          "mono": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-mono",
+          "dual": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-dual",
+          "layout": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-layout"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "af5fd212b08f64a5aef08019233d242c7207aadf29b8652c95d12c1524a310f7",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "语言代码大小写不对",
+      "data": {
+        "contract": 1,
+        "job_id": "job_extract_1",
+        "tenant_id": "tn_example",
+        "kind": "extract",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "parse": {
+          "engine_version": "1.0.0",
+          "lang_in": "EN",
+          "ocr_mode": "off",
+          "chunk_pages": 2,
+          "min_text_length": 1
+        },
+        "output_urls": {
+          "segments": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-segments"
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "d6d540f9c96b082676850163151f5355632d23b5ef2badb29432a028cf85ead8",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "时限超过 30 分钟",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 1800001
+      }
+    },
+    {
+      "name": "令牌长度不对",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "000000000000000000000000000000000000000000000000000000000000000",
+        "timeout_ms": 900000
+      }
+    },
+    {
+      "name": "多出未知字段",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "probe",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000,
+        "priority": 1
+      }
+    },
+    {
+      "name": "种类不认识",
+      "data": {
+        "contract": 1,
+        "job_id": "job_probe_1",
+        "tenant_id": "tn_example",
+        "kind": "translate",
+        "input": {
+          "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input",
+          "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+          "bytes": 1990
+        },
+        "callback_url": "https://translate.example.com/internal/engine/t/tn_example",
+        "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a",
+        "timeout_ms": 900000
+      }
+    }
+  ]
+}

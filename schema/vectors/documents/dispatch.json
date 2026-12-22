@@ -1,0 +1,80 @@
+{
+  "valid": [
+    {
+      "name": "普通消息",
+      "data": {
+        "contract": 1,
+        "tenant_id": "tn_example",
+        "job_id": "job_probe_1"
+      }
+    },
+    {
+      "name": "编号用满 64 个字符",
+      "data": {
+        "contract": 1,
+        "tenant_id": "tn_example",
+        "job_id": "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "少作业编号",
+      "data": {
+        "contract": 1,
+        "tenant_id": "tn_example"
+      }
+    },
+    {
+      "name": "契约版本不是 1",
+      "data": {
+        "contract": 2,
+        "tenant_id": "tn_example",
+        "job_id": "job_probe_1"
+      }
+    },
+    {
+      "name": "版本写成文本",
+      "data": {
+        "contract": "1",
+        "tenant_id": "tn_example",
+        "job_id": "job_probe_1"
+      }
+    },
+    {
+      "name": "编号里有点号",
+      "data": {
+        "contract": 1,
+        "tenant_id": "tn.example",
+        "job_id": "job_probe_1"
+      }
+    },
+    {
+      "name": "编号末尾带换行",
+      "data": {
+        "contract": 1,
+        "tenant_id": "tn_example",
+        "job_id": "job_probe_1\n"
+      }
+    },
+    {
+      "name": "消息里带了地址",
+      "data": {
+        "contract": 1,
+        "tenant_id": "tn_example",
+        "job_id": "job_probe_1",
+        "url": "https://translate.example.com/internal/engine/t/tn_example/blob/EXAMPLE-input"
+      }
+    },
+    {
+      "name": "不是对象",
+      "data": [
+        {
+          "contract": 1,
+          "tenant_id": "tn_example",
+          "job_id": "job_probe_1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+*
+!requirements.lock
+!assets/manifest.json
+!assets/verify.py
+!assets/cache
+!LICENSE
+!NOTICE
+!schema
+!engine
+**/__pycache__

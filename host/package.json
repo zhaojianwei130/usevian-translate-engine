@@ -1,0 +1,25 @@
+{
+  "name": "usevian-translate-engine-host",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PDF 排版引擎的宿主 Worker：领取作业、搬运文件、发回调",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261208.1",
+    "@types/node": "^24.19.4",
+    "prettier": "3.10.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

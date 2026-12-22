@@ -1,0 +1,63 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [3 0 R] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources 5 0 R /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1454 >>
+stream
+BT 1 0 0 1 72 700 Tm /F2 16 Tf 0 Ts (Weekly Readings) Tj ET
+BT 1 0 0 1 72 668 Tm /F1 10 Tf 0 Ts (The table below lists the readings of the first week.) Tj ET
+BT 1 0 0 1 72 636 Tm /F1 9 Tf 0 Ts (Table 1. Acidity of the water at three sites) Tj ET
+0.6 w 72 624 m 520 624 l S
+BT 1 0 0 1 80 606 Tm /F2 10 Tf 0 Ts (Site) Tj ET
+BT 1 0 0 1 210 606 Tm /F2 10 Tf 0 Ts (Morning) Tj ET
+BT 1 0 0 1 300 606 Tm /F2 10 Tf 0 Ts (Evening) Tj ET
+BT 1 0 0 1 390 606 Tm /F2 10 Tf 0 Ts (Remark) Tj ET
+0.6 w 72 600 m 520 600 l S
+BT 1 0 0 1 80 582 Tm /F1 10 Tf 0 Ts (North gate) Tj ET
+BT 1 0 0 1 210 582 Tm /F1 10 Tf 0 Ts (7.2) Tj ET
+BT 1 0 0 1 300 582 Tm /F1 10 Tf 0 Ts (7.4) Tj ET
+BT 1 0 0 1 390 582 Tm /F1 10 Tf 0 Ts (Clear water) Tj ET
+0.6 w 72 576 m 520 576 l S
+BT 1 0 0 1 80 558 Tm /F1 10 Tf 0 Ts (Old bridge) Tj ET
+BT 1 0 0 1 210 558 Tm /F1 10 Tf 0 Ts (6.9) Tj ET
+BT 1 0 0 1 300 558 Tm /F1 10 Tf 0 Ts (7.0) Tj ET
+BT 1 0 0 1 390 558 Tm /F1 10 Tf 0 Ts (Slight smell) Tj ET
+0.6 w 72 552 m 520 552 l S
+BT 1 0 0 1 80 534 Tm /F1 10 Tf 0 Ts (Mill pond) Tj ET
+BT 1 0 0 1 210 534 Tm /F1 10 Tf 0 Ts (7.8) Tj ET
+BT 1 0 0 1 300 534 Tm /F1 10 Tf 0 Ts (7.7) Tj ET
+BT 1 0 0 1 390 534 Tm /F1 10 Tf 0 Ts (Green tint) Tj ET
+0.6 w 72 516 m 520 516 l S
+0.6 w 72 516 m 72 624 l S
+0.6 w 202 516 m 202 624 l S
+0.6 w 292 516 m 292 624 l S
+0.6 w 382 516 m 382 624 l S
+0.6 w 520 516 m 520 624 l S
+BT 1 0 0 1 72 484 Tm /F1 10 Tf 0 Ts (Readings above eight must be repeated on the same day.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> /F3 << /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >> /F4 << /Type /Font /Subtype /Type1 /BaseFont /Symbol >> >> >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000225 00000 n 
+0000001731 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<8ba9ef653820033986ca0845406f0655> <8ba9ef653820033986ca0845406f0655>] >>
+startxref
+2086
+%%EOF

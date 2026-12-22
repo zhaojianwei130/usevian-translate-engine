@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:usevian:translate-engine:1:done",
+  "title": "完成回调",
+  "description": "POST {callback_url}/done 的请求体",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "job_id", "kind", "engine_version", "duration_ms"],
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "job_id": {
+      "$ref": "#/$defs/opaque_id"
+    },
+    "kind": {
+      "enum": ["probe", "extract", "render"]
+    },
+    "engine_version": {
+      "$ref": "#/$defs/engine_version"
+    },
+    "duration_ms": {
+      "description": "从领取成功到发出本回调的毫秒数",
+      "type": "integer",
+      "minimum": 0
+    },
+    "probe": {
+      "$ref": "#/$defs/probe",
+      "description": "仅 probe"
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "segments": {
+          "$ref": "#/$defs/output_json"
+        },
+        "mono": {
+          "$ref": "#/$defs/output_pdf"
+        },
+        "dual": {
+          "$ref": "#/$defs/output_pdf"
+        },
+        "layout": {
+          "$ref": "#/$defs/output_json"
+        }
+      },
+      "description": "每个已上传产物的字节数与摘要；probe 没有这一项"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "probe"
+          }
+        }
+      },
+      "then": {
+        "required": ["probe"],
+        "properties": {
+          "outputs": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "extract"
+          }
+        }
+      },
+      "then": {
+        "required": ["outputs"],
+        "properties": {
+          "probe": false,
+          "outputs": {
+            "required": ["segments"],
+            "properties": {
+              "mono": false,
+              "dual": false,
+              "layout": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "render"
+          }
+        }
+      },
+      "then": {
+        "required": ["outputs"],
+        "properties": {
+          "probe": false,
+          "outputs": {
+            "required": ["layout"],
+            "properties": {
+              "segments": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "contract": {
+      "description": "契约版本，本版固定为 1",
+      "const": 1
+    },
+    "opaque_id": {
+      "description": "作业编号或空间编号",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$(?!\\n)"
+    },
+    "sha256": {
+      "description": "SHA-256，64 位小写十六进制",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+    },
+    "engine_version": {
+      "description": "引擎版本。凡是可能改变切段的变化都要换版本号",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$(?!\\n)"
+    },
+    "page": {
+      "description": "原文件里的页号，从 1 开始",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    },
+    "output_pdf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes", "sha256"],
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "output_json": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bytes", "sha256"],
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page_count", "encrypted", "permissions", "scanned_pages", "char_count"],
+      "properties": {
+        "page_count": {
+          "$ref": "#/$defs/page"
+        },
+        "encrypted": {
+          "description": "文件带加密字典，但不用密码就能打开",
+          "type": "boolean"
+        },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["modify", "copy"],
+          "properties": {
+            "modify": {
+              "description": "允许修改内容",
+              "type": "boolean"
+            },
+            "copy": {
+              "description": "允许复制文字",
+              "type": "boolean"
+            }
+          }
+        },
+        "scanned_pages": {
+          "description": "判为扫描页的页数",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "char_count": {
+          "description": "文字层里非空白字符的个数",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

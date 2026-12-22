@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:usevian:translate-engine:1:failed",
+  "title": "失败回调",
+  "description": "POST {callback_url}/failed 的请求体",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "job_id", "code", "retryable", "message"],
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "job_id": {
+      "$ref": "#/$defs/opaque_id"
+    },
+    "code": {
+      "enum": [
+        "encrypted",
+        "corrupted",
+        "scanned",
+        "too_large",
+        "unsupported_font",
+        "segmentation_drift",
+        "engine_mismatch",
+        "invalid_job",
+        "timeout",
+        "internal"
+      ]
+    },
+    "retryable": {
+      "description": "由错误码决定，见 CONTRACT.md 第 8 节",
+      "type": "boolean"
+    },
+    "message": {
+      "description": "给运维看的说明，不含原文、译文、地址、令牌",
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "if": {
+    "properties": {
+      "code": {
+        "enum": ["timeout", "internal"]
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "retryable": {
+        "const": true
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "retryable": {
+        "const": false
+      }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "description": "契约版本，本版固定为 1",
+      "const": 1
+    },
+    "opaque_id": {
+      "description": "作业编号或空间编号",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$(?!\\n)"
+    }
+  }
+}

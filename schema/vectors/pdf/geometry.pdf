@@ -1,0 +1,36 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [3 0 R] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [100 50 712 842] /Resources 5 0 R /Contents 4 0 R /CropBox [110 60 702 832] /Rotate 90 >>
+endobj
+4 0 obj
+<< /Length 243 >>
+stream
+BT /F2 16 Tf 0 1 -1 0 190 140 Tm (Wide Map Sheet) Tj ET
+BT /F1 10 Tf 0 1 -1 0 240 140 Tm (This page is shown on its side, so its boxes must be turned back.) Tj ET
+BT /F1 10 Tf 0 1 -1 0 254 140 Tm (The page origin is not at zero either.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> /F3 << /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >> /F4 << /Type /Font /Subtype /Type1 /BaseFont /Symbol >> >> >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000265 00000 n 
+0000000559 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R /ID [<8ba9ef653820033986ca0845406f0655> <8ba9ef653820033986ca0845406f0655>] >>
+startxref
+914
+%%EOF

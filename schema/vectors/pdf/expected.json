@@ -1,0 +1,883 @@
+{
+  "about": "写法见 vectors/README.md。engine 为 null 的由引擎一侧运行后填。",
+  "parse": {
+    "lang_in": "en",
+    "ocr_mode": "off",
+    "chunk_pages": 20,
+    "min_text_length": 1
+  },
+  "files": [
+    {
+      "file": "basic.pdf",
+      "covers": "标题、普通段落、行内粗体、相同文字出现在两处、孤立的数字",
+      "bytes": 1990,
+      "sha256": "a8f00444e526f572bbbd01718409e785536d87449352b6b506f9ba102dd6a503",
+      "probe": {
+        "done": {
+          "page_count": 1,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 469
+        }
+      },
+      "extract": {
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "texts": [
+          {
+            "page": 1,
+            "text": "Water Station Handbook"
+          },
+          {
+            "page": 1,
+            "text": "Record the reading before you close the valve.",
+            "segments": 2
+          },
+          {
+            "page": 1,
+            "text": "Bottles must stay below five degrees during the whole trip"
+          }
+        ]
+      },
+      "engine": {
+        "engine_version": "0.1.0",
+        "segments": [
+          {
+            "id": "p1-1",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "c96630c1ab7e151139270783bece2a5322305bc82455de3b769d2dceef3ec2ac"
+          },
+          {
+            "id": "p1-2",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "6390ff08dc598e39ba1d03c162f4b789a2faad9760d1ee2e460634889f4da617"
+          },
+          {
+            "id": "p1-3",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "d819c2e0ffabea8a8ce236cf795e18cdb7b062ac4bfac5177f62d6440ed3ea84"
+          },
+          {
+            "id": "p1-4",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "47dcf711ecd018fa65768b934e43d3de8f6897d145a9c0b1f5fed8f08e49ab42"
+          },
+          {
+            "id": "p1-5",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "966a158615b96911fb385a50a9ce884c0554397b60363396e84cdff0d2b07adf"
+          },
+          {
+            "id": "p1-6",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "87ae6372d5e3254b80aefb9f308e6d0d3ff4cb90fce869026208bac9a91e314e"
+          },
+          {
+            "id": "p1-7",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "d819c2e0ffabea8a8ce236cf795e18cdb7b062ac4bfac5177f62d6440ed3ea84"
+          },
+          {
+            "id": "p1-8",
+            "kind": "marginal",
+            "flow": null,
+            "skip": "no_words",
+            "source_sha256": "e39eef82f61b21e2e7f762fcc4307358f165757f2e77ec855d6992f7e0191932"
+          }
+        ],
+        "objects": {
+          "table": 0,
+          "figure": 0,
+          "formula": 0
+        }
+      },
+      "to_confirm": []
+    },
+    {
+      "file": "formula.pdf",
+      "covers": "独立公式、行内公式",
+      "bytes": 1675,
+      "sha256": "85c9df33686ae96df42b3c2bc66c60f163270a35849fe715543d6b01ddedb41b",
+      "probe": {
+        "done": {
+          "page_count": 1,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 222
+        }
+      },
+      "extract": {
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "texts": [
+          {
+            "page": 1,
+            "text": "Measure the radius twice and use the smaller value."
+          }
+        ]
+      },
+      "engine": {
+        "engine_version": "0.1.0",
+        "segments": [
+          {
+            "id": "p1-1",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "5022f82b170411a3fb2b205b52badb7414d67a06b584112d70fcfa7a970ab919"
+          },
+          {
+            "id": "p1-2",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "3131f9f45453afa8b4848d88e91d1c69183986e3ecca8c929ba3963f002ab10f"
+          },
+          {
+            "id": "p1-3",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "a8febc249f615e329cad3f903fa24df715a49fbac5aced8e6923696e9d9f5f4f"
+          },
+          {
+            "id": "p1-4",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "f7b533ad8779d7d4979cb233409c37954eef3c4109a3f0881fa9da3d0aa8fcfc"
+          }
+        ],
+        "objects": {
+          "table": 0,
+          "figure": 0,
+          "formula": 1
+        }
+      },
+      "to_confirm": []
+    },
+    {
+      "file": "table.pdf",
+      "covers": "有边框的表格、表说明",
+      "bytes": 2346,
+      "sha256": "6fbbd353c920521fe2890371efb33ce08fc94f76cdced6d97191a982393edcf1",
+      "probe": {
+        "done": {
+          "page_count": 1,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 237
+        }
+      },
+      "extract": {
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "texts": [
+          {
+            "page": 1,
+            "text": "Acidity of the water at three sites"
+          },
+          {
+            "page": 1,
+            "text": "North gate"
+          },
+          {
+            "page": 1,
+            "text": "Slight smell"
+          }
+        ]
+      },
+      "engine": {
+        "engine_version": "0.1.0",
+        "segments": [
+          {
+            "id": "p1-1",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "3e49efc1f479adec248e824635dad2ae85dea54900dc798e6979efeedf368e94"
+          },
+          {
+            "id": "p1-2",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "2dad79885101d0c0aed45b8d8d2bfe565f570f840bda977cd9e1ab4745b6be02"
+          },
+          {
+            "id": "p1-3",
+            "kind": "table_caption",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "7cae652411f548a2387febb8b8661ea95d32225ae101f22456cd13b66afd451a"
+          },
+          {
+            "id": "p1-4",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "fa7955814e32aed3a240ee46fcd053dd48f320d4e6e18d2b2774e491c5f75834"
+          },
+          {
+            "id": "p1-5",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "e9376a281aac57bb78e2c769584e5eda9bb93699d299c3a42adc46b7b8e1ccd6"
+          },
+          {
+            "id": "p1-6",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "458c1fed574354042397e664d6dabe58415c8ab629f052db5723fb42b490d280"
+          },
+          {
+            "id": "p1-7",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "30b3039e7d4e768b84fa9a4bab4df5f2ff4674535104ec968c1c015c5434fa1b"
+          },
+          {
+            "id": "p1-8",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b"
+          },
+          {
+            "id": "p1-9",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": "no_words",
+            "source_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58"
+          },
+          {
+            "id": "p1-10",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": "no_words",
+            "source_sha256": "ddedc367715e5881092070805ac65fab905b69056ff843f5873977ea335c92a9"
+          },
+          {
+            "id": "p1-11",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "3f1b49bf1dc56e09b4903f0e92f39418d63e107e8ef46fd6845d61d05a450897"
+          },
+          {
+            "id": "p1-12",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "78b2fa47e288ad08e761117c1d2d3af1155760e2e859cb92fe6817087cb65896"
+          },
+          {
+            "id": "p1-13",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": "no_words",
+            "source_sha256": "956e2659d9eca48060480f6073f6582e8f9f6482c933f04b1f2240130dfe02c7"
+          },
+          {
+            "id": "p1-14",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": "no_words",
+            "source_sha256": "0de7cf39e1e6366122309794e86d197d025a81235881e67ec4f011c9db2df252"
+          },
+          {
+            "id": "p1-15",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "fbc9431d24d8d6065eef46a352924de0f712320d7086063d0d3c208aa0b6002f"
+          },
+          {
+            "id": "p1-16",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "4a0207e2348a922b62869240820db85ad0d8236a85fdbec8bf8def54bee474f7"
+          },
+          {
+            "id": "p1-17",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": "no_words",
+            "source_sha256": "1d44b45c2708bc17cb3cd879a83b19c64d66bf73936f91fc9ad5410cb5016e94"
+          },
+          {
+            "id": "p1-18",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": "no_words",
+            "source_sha256": "0b0c075442625b5e2137cd38007a6036de0662cc491d10ad1d15f17d0e219d26"
+          },
+          {
+            "id": "p1-19",
+            "kind": "loose_line",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "87f64fabaffb11448a426f870cb945990e37b0d7c690931ffa60468e9f6fb8df"
+          },
+          {
+            "id": "p1-20",
+            "kind": "table_footnote",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "f0aa1ed7fe8686dca99e2a381cffb45e073399be8ceb2362c83b682491da483d"
+          }
+        ],
+        "objects": {
+          "table": 1,
+          "figure": 0,
+          "formula": 0
+        }
+      },
+      "to_confirm": []
+    },
+    {
+      "file": "cross-page.pdf",
+      "covers": "句子从第 1 页末尾接到第 2 页开头、页眉、页脚",
+      "bytes": 5079,
+      "sha256": "d04504fa19204791a72ecf303f1b7ca6ea6aebe7a8128f001e293b135650de39",
+      "probe": {
+        "done": {
+          "page_count": 2,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 1968
+        }
+      },
+      "extract": {
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "texts": [
+          {
+            "page": 1,
+            "text": "because the engineer on duty will use"
+          },
+          {
+            "page": 2,
+            "text": "that description to decide which tools to bring"
+          }
+        ]
+      },
+      "engine": {
+        "engine_version": "0.1.0",
+        "segments": [
+          {
+            "id": "p1-1",
+            "kind": "marginal",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "c96630c1ab7e151139270783bece2a5322305bc82455de3b769d2dceef3ec2ac"
+          },
+          {
+            "id": "p1-2",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "a174d9cb62002e208dae5c113c0cfaa37e89ffd06fa39241ac3d4ecbe8124546"
+          },
+          {
+            "id": "p1-3",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-4",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-5",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-6",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-7",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-8",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-9",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-10",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-11",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-12",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-13",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-14",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "41e9dfc62b7f1acb01011f63f9ca754e55324494a6f68d20978bc2f88f30ec21"
+          },
+          {
+            "id": "p1-15",
+            "kind": "text",
+            "flow": 1,
+            "skip": null,
+            "source_sha256": "148de1114c3314f0717be0365f9a07f6cf93848ba755f897b8ed12e24ad9182c"
+          },
+          {
+            "id": "p1-16",
+            "kind": "marginal",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "960cae6012bcb8bb5ee41957feb640758ab1e96c50806657cb0790c44917b32f"
+          },
+          {
+            "id": "p2-1",
+            "kind": "marginal",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "c96630c1ab7e151139270783bece2a5322305bc82455de3b769d2dceef3ec2ac"
+          },
+          {
+            "id": "p2-2",
+            "kind": "text",
+            "flow": 1,
+            "skip": null,
+            "source_sha256": "d2d287d5896fc7e67e51c406672e32591d228f17a51a4744b0de50ad638d2d90"
+          },
+          {
+            "id": "p2-3",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "cc1b52d7d9ad4c71fbbcb3281b0edfc6f14ad5edb4c3cd7592215351da9ba6ab"
+          },
+          {
+            "id": "p2-4",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "b0d0fcc295f8d27aca52684e4a27e6c091d19a76a4795f0c3e83198eb0776947"
+          },
+          {
+            "id": "p2-5",
+            "kind": "marginal",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "25488097aa10a9d16d33e75942d6d0bd1f295e33ead30c9ef1262ba4437999fd"
+          }
+        ],
+        "objects": {
+          "table": 0,
+          "figure": 0,
+          "formula": 0
+        }
+      },
+      "to_confirm": []
+    },
+    {
+      "file": "cross-column.pdf",
+      "covers": "句子从左栏末尾接到右栏开头",
+      "bytes": 3695,
+      "sha256": "4ed6f000b10e1656fb416b29fab555b379031a3c18d5065426474906e86e8ec7",
+      "probe": {
+        "done": {
+          "page_count": 1,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 845
+        }
+      },
+      "extract": {
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "texts": [
+          {
+            "page": 1,
+            "text": "alone, because the stones are"
+          },
+          {
+            "page": 1,
+            "text": "slippery and the water is"
+          }
+        ]
+      },
+      "engine": {
+        "engine_version": "0.1.0",
+        "segments": [
+          {
+            "id": "p1-1",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "13e6363e29a1b3f5b47e3b1a3e4807640fddd9194b40be70e845d66368babddd"
+          },
+          {
+            "id": "p1-2",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-3",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-4",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-5",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-6",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-7",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-8",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-9",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "ed4761b778574c61876580e266d1f13f8eb94700ec65dbcb844ed7de5646e255"
+          },
+          {
+            "id": "p1-10",
+            "kind": "text",
+            "flow": 1,
+            "skip": null,
+            "source_sha256": "7a08b9393af69f2f90ab1999cf7f55994aaa16b7c9c2b67c1a791aecde3567df"
+          },
+          {
+            "id": "p1-11",
+            "kind": "text",
+            "flow": 1,
+            "skip": null,
+            "source_sha256": "85a37c86a2eb7dd1d1fbafd712d2653a6b910bf3c6c625c3fac86bd9ec2bb216"
+          },
+          {
+            "id": "p1-12",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "184d8c110aa7f152865c097f3b0619dcfa630c5596dd7be4c53134ec294b8d85"
+          }
+        ],
+        "objects": {
+          "table": 0,
+          "figure": 0,
+          "formula": 0
+        }
+      },
+      "to_confirm": []
+    },
+    {
+      "file": "geometry.pdf",
+      "covers": "页面原点不在 (0, 0)、有裁剪框、旋转 90 度",
+      "bytes": 1173,
+      "sha256": "adebe735c6494cef46d9ca8fbd3679ee282f7a5f809252bb026140114fac820f",
+      "probe": {
+        "done": {
+          "page_count": 1,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 0,
+          "char_count": 95
+        }
+      },
+      "extract": {
+        "pages": [
+          {
+            "page": 1,
+            "box": [110, 60, 702, 832],
+            "rotation": 90
+          }
+        ],
+        "texts": [
+          {
+            "page": 1,
+            "text": "Wide Map Sheet",
+            "inside": [172, 136, 198, 268]
+          },
+          {
+            "page": 1,
+            "text": "This page is shown on its side",
+            "inside": [228, 136, 262, 434]
+          }
+        ]
+      },
+      "engine": {
+        "engine_version": "0.1.0",
+        "segments": [
+          {
+            "id": "p1-1",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "a409fcbd795fccb9eb1bc0a58df373524f25982d017ddb481d7b6ae512689e76"
+          },
+          {
+            "id": "p1-2",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "e072b1688c091f3311ba68f874230537bdf2a18c53433bea172f662cd66e171a"
+          }
+        ],
+        "objects": {
+          "table": 0,
+          "figure": 0,
+          "formula": 0
+        }
+      },
+      "to_confirm": []
+    },
+    {
+      "file": "scanned.pdf",
+      "covers": "整页是一张图，没有文字",
+      "bytes": 16563,
+      "sha256": "b598d575a0b39b59dab03814930fa67f8d971522210f468b8bf521e16e154560",
+      "probe": {
+        "done": {
+          "page_count": 1,
+          "encrypted": false,
+          "permissions": {
+            "modify": true,
+            "copy": true
+          },
+          "scanned_pages": 1,
+          "char_count": 0
+        }
+      },
+      "extract": {
+        "failed": "scanned"
+      }
+    },
+    {
+      "file": "encrypted-open.pdf",
+      "covers": "不知道密码打不开",
+      "bytes": 1279,
+      "sha256": "6c30319f8855c55e9b9fe289d00c683901df4b1775db80662cb51492285cbc7f",
+      "probe": {
+        "failed": "encrypted"
+      },
+      "extract": {
+        "failed": "encrypted"
+      }
+    },
+    {
+      "file": "encrypted-permissions.pdf",
+      "covers": "不用密码能打开，禁止修改和复制",
+      "bytes": 1280,
+      "sha256": "faf01136502cd59f8bac242ae7b4742b11e12fe3531a388fec8f6e14698b0d97",
+      "probe": {
+        "done": {
+          "page_count": 1,
+          "encrypted": true,
+          "permissions": {
+            "modify": false,
+            "copy": false
+          },
+          "scanned_pages": 0,
+          "char_count": 46
+        }
+      },
+      "extract": {
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          }
+        ],
+        "texts": [
+          {
+            "page": 1,
+            "text": "Every key has a number and a hook of its own."
+          }
+        ]
+      },
+      "engine": {
+        "engine_version": "0.1.0",
+        "segments": [
+          {
+            "id": "p1-1",
+            "kind": "title",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "0a68117594849440f46f72feaaa0827029288a95249554786ec28e5fca883097"
+          },
+          {
+            "id": "p1-2",
+            "kind": "text",
+            "flow": null,
+            "skip": null,
+            "source_sha256": "25d63585fac4a26ef858b32b99878ed2786b5886c263b6b54361f58a472f03ff"
+          }
+        ],
+        "objects": {
+          "table": 0,
+          "figure": 0,
+          "formula": 0
+        }
+      },
+      "to_confirm": []
+    },
+    {
+      "file": "corrupted.pdf",
+      "covers": "内容截断，没有可修复的页面",
+      "bytes": 60,
+      "sha256": "175b9c5a20d42054ad94c244c5c7c96f6c056301e924a4a09553d5b3bc352ff7",
+      "probe": {
+        "failed": "corrupted"
+      },
+      "extract": {
+        "failed": "corrupted"
+      }
+    }
+  ]
+}

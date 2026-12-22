@@ -1,0 +1,284 @@
+{
+  "valid": [
+    {
+      "name": "七条译文",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "text": "水质记录"
+          },
+          {
+            "id": "p1-2",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "text": "数值 {v1} 是<style id='1'>稳定的</style>。"
+          },
+          {
+            "id": "p1-4",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "text": "水泵停转时，请致电办公室，"
+          },
+          {
+            "id": "p1-3",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "text": "第 1 页"
+          },
+          {
+            "id": "p2-1",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "text": "等工程师到场。"
+          },
+          {
+            "id": "p2-2",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "text": "North gate"
+          },
+          {
+            "id": "p3-1",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "text": "见下表。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "没有译文，全部保留原文",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": []
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "译文为空",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "text": ""
+          },
+          {
+            "id": "p1-2",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "text": "数值 {v1} 是<style id='1'>稳定的</style>。"
+          },
+          {
+            "id": "p1-4",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "text": "水泵停转时，请致电办公室，"
+          },
+          {
+            "id": "p1-3",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "text": "第 1 页"
+          },
+          {
+            "id": "p2-1",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "text": "等工程师到场。"
+          },
+          {
+            "id": "p2-2",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "text": "North gate"
+          },
+          {
+            "id": "p3-1",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "text": "见下表。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "译文含换行",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "text": "水质\n记录"
+          },
+          {
+            "id": "p1-2",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "text": "数值 {v1} 是<style id='1'>稳定的</style>。"
+          },
+          {
+            "id": "p1-4",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "text": "水泵停转时，请致电办公室，"
+          },
+          {
+            "id": "p1-3",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "text": "第 1 页"
+          },
+          {
+            "id": "p2-1",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "text": "等工程师到场。"
+          },
+          {
+            "id": "p2-2",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "text": "North gate"
+          },
+          {
+            "id": "p3-1",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "text": "见下表。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "译文末尾带换行",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "text": "水质记录\n"
+          },
+          {
+            "id": "p1-2",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "text": "数值 {v1} 是<style id='1'>稳定的</style>。"
+          },
+          {
+            "id": "p1-4",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "text": "水泵停转时，请致电办公室，"
+          },
+          {
+            "id": "p1-3",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "text": "第 1 页"
+          },
+          {
+            "id": "p2-1",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "text": "等工程师到场。"
+          },
+          {
+            "id": "p2-2",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "text": "North gate"
+          },
+          {
+            "id": "p3-1",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "text": "见下表。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "缺原文摘要",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "text": "水质记录"
+          },
+          {
+            "id": "p1-2",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "text": "数值 {v1} 是<style id='1'>稳定的</style>。"
+          },
+          {
+            "id": "p1-4",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "text": "水泵停转时，请致电办公室，"
+          },
+          {
+            "id": "p1-3",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "text": "第 1 页"
+          },
+          {
+            "id": "p2-1",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "text": "等工程师到场。"
+          },
+          {
+            "id": "p2-2",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "text": "North gate"
+          },
+          {
+            "id": "p3-1",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "text": "见下表。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "缺解析摘要",
+      "data": {
+        "contract": 1,
+        "items": [
+          {
+            "id": "p1-1",
+            "source_sha256": "1c02e81425b905e6f46565c08a52322f1cf8cf1bab37a733f3b1fe9060b50d1e",
+            "text": "水质记录"
+          },
+          {
+            "id": "p1-2",
+            "source_sha256": "c3a5e38e3770edd4e32345508534df944282480c083ee3bcd485ebb9f077a216",
+            "text": "数值 {v1} 是<style id='1'>稳定的</style>。"
+          },
+          {
+            "id": "p1-4",
+            "source_sha256": "45a5f84c17cc9cae1e25730dfa4b7d91fcfef19d5ed760bac4e6b8f9511e009b",
+            "text": "水泵停转时，请致电办公室，"
+          },
+          {
+            "id": "p1-3",
+            "source_sha256": "e8b8355262d0af49d5243e0225b02368cf12bcbe0d25afd89f7cab1bbbf151fb",
+            "text": "第 1 页"
+          },
+          {
+            "id": "p2-1",
+            "source_sha256": "1e716aaf5dec2d993d891bb7e748864d81120661fb96638658a15ec7c4cd666f",
+            "text": "等工程师到场。"
+          },
+          {
+            "id": "p2-2",
+            "source_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b",
+            "text": "North gate"
+          },
+          {
+            "id": "p3-1",
+            "source_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1",
+            "text": "见下表。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "items 不是数组",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": {}
+      }
+    }
+  ]
+}

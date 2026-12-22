@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:usevian:translate-engine:1:segments",
+  "title": "段清单",
+  "description": "extract 的产物 segments.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "extraction_digest",
+    "page_count",
+    "pages",
+    "chunks",
+    "segments",
+    "objects"
+  ],
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "extraction_digest": {
+      "$ref": "#/$defs/sha256"
+    },
+    "page_count": {
+      "$ref": "#/$defs/page"
+    },
+    "pages": {
+      "description": "每页一项，按页号从 1 到 page_count",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "box", "rotation"],
+        "properties": {
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "box": {
+            "$ref": "#/$defs/bbox",
+            "description": "该页的可见范围，坐标与段的外框相同"
+          },
+          "rotation": {
+            "description": "原 PDF 该页的旋转属性，顺时针度数",
+            "enum": [0, 90, 180, 270]
+          }
+        }
+      }
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/chunk"
+      },
+      "minItems": 1,
+      "maxItems": 500
+    },
+    "segments": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "page",
+          "order",
+          "flow",
+          "kind",
+          "bbox",
+          "source",
+          "source_sha256",
+          "skip"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/segment_id"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "order": {
+            "description": "全文阅读次序，从 1 开始，等于数组下标加 1",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50000
+          },
+          "flow": {
+            "description": "接续编号。同一句或同一段话被分到相邻栏或相邻页时，各半段的值相同；没有接续为 null",
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 50000
+          },
+          "kind": {
+            "description": "见 CONTRACT.md 第 4.4 节",
+            "enum": [
+              "title",
+              "text",
+              "figure_caption",
+              "table_caption",
+              "table_footnote",
+              "marginal",
+              "loose_line",
+              "other"
+            ]
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          },
+          "source": {
+            "description": "引擎读到的原文，含占位符",
+            "type": "string",
+            "minLength": 1
+          },
+          "source_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "skip": {
+            "description": "不为 null 时引擎不接受这段的译文",
+            "enum": [null, "vertical", "no_words", "placeholder_conflict", "other"]
+          }
+        }
+      }
+    },
+    "objects": {
+      "description": "版面区域，不含文字",
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "kind", "bbox"],
+        "properties": {
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "kind": {
+            "description": "表格、图、独立公式",
+            "enum": ["table", "figure", "formula"]
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "description": "契约版本，本版固定为 1",
+      "const": 1
+    },
+    "sha256": {
+      "description": "SHA-256，64 位小写十六进制",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+    },
+    "page": {
+      "description": "原文件里的页号，从 1 开始",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    },
+    "segment_id": {
+      "description": "段编号，见 CONTRACT.md 第 4.1 节",
+      "type": "string",
+      "pattern": "^p[1-9][0-9]{0,2}-(0|[1-9][0-9]{0,4})$(?!\\n)"
+    },
+    "bbox": {
+      "description": "[x0, y0, x1, y1]，PDF 页面用户空间坐标，单位点",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "chunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "first_page", "last_page"],
+      "properties": {
+        "index": {
+          "description": "块号，从 0 开始",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 499
+        },
+        "first_page": {
+          "$ref": "#/$defs/page"
+        },
+        "last_page": {
+          "$ref": "#/$defs/page"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+.DS_Store
+work/
+# 资源包体积大，构建时按 assets/manifest.json 核对摘要后放入
+assets/*.zip
+assets/cache/

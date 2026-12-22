@@ -1,0 +1,19 @@
+Usevian Translate Engine
+Copyright (C) 2026 Usevian
+
+本程序是自由软件，按 GNU Affero General Public License v3.0（AGPL-3.0-only）发布，全文见 LICENSE。
+以网络服务形式提供本程序时，须向使用者提供对应版本的完整源码。
+
+本程序基于并依赖下列项目：
+
+- BabelDOC v0.8.2（提交 9db85baa），funstory-ai，AGPL-3.0。以官方发布包形式使用，未修改源码。
+  https://github.com/funstory-ai/BabelDOC
+- PyMuPDF，Artifex Software，AGPL-3.0。https://github.com/pymupdf/PyMuPDF
+- DocLayout-YOLO DocStructBench 版面模型（ONNX）。发布页标 Apache-2.0，文件内标 AGPL-3.0，本仓库按 AGPL-3.0 使用。
+  https://huggingface.co/wybxc/DocLayout-YOLO-DocStructBench-onnx
+- 思源黑体、思源宋体、Noto Sans、Noto Serif、霞鹜文楷、Klee One、Go Noto Kurrent，SIL Open Font License 1.1。
+  清单与摘要见 assets/。不含 MaruBuri。
+
+schema/ 目录由 Usevian 编写，按 MIT 许可发布，见 schema/LICENSE。
+
+我方新增的内容（2026-12-22）：作业服务、分块与合并、按位置回填译文并逐段核对、宿主 Worker。

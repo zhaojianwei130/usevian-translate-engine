@@ -1,0 +1,123 @@
+{
+  "about": "密钥是编造的，只用于测试。body 按 UTF-8 取字节。verdict 是接收方在 now_ms 时应得的结论。",
+  "engine_callback_secret": "example-secret-not-a-real-one",
+  "tokens": [
+    {
+      "tenant_id": "tn_example",
+      "job_id": "job_probe_1",
+      "callback_token": "3bbfcb1eb53edfad17b36ba48c2d3b7db0f6d208d565f6469e087b48cf2d801a"
+    },
+    {
+      "tenant_id": "tn_example",
+      "job_id": "job_render_1",
+      "callback_token": "af5fd212b08f64a5aef08019233d242c7207aadf29b8652c95d12c1524a310f7"
+    },
+    {
+      "tenant_id": "tn_other",
+      "job_id": "job_probe_1",
+      "callback_token": "46e14c053af20f9bbd82005419380b3d508cb4fc0e27501fff3853348136ee72"
+    }
+  ],
+  "callbacks": [
+    {
+      "name": "完成",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "bb7a844d16b61a468bfe08e673885ddcc3b09c7de18aea7194c810fa695e288c",
+      "now_ms": 1767225600000,
+      "verdict": "ok"
+    },
+    {
+      "name": "失败，请求体含中文",
+      "job_id": "job_render_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/failed",
+      "body": "{\"contract\":1,\"job_id\":\"job_render_1\",\"code\":\"segmentation_drift\",\"retryable\":false,\"message\":\"第 2 块有 3 段对不上，首个为 p21-4\"}",
+      "signature": "2e423b75ab95a9a782066ca92fb90a70d19d909a5d866e265844da4caa35cde5",
+      "now_ms": 1767225600000,
+      "verdict": "ok"
+    },
+    {
+      "name": "相差正好 5 分钟，接受",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "bb7a844d16b61a468bfe08e673885ddcc3b09c7de18aea7194c810fa695e288c",
+      "now_ms": 1767225900000,
+      "verdict": "ok"
+    },
+    {
+      "name": "晚了 5 分钟零 1 毫秒",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "bb7a844d16b61a468bfe08e673885ddcc3b09c7de18aea7194c810fa695e288c",
+      "now_ms": 1767225900001,
+      "verdict": "expired"
+    },
+    {
+      "name": "时间戳在未来",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "bb7a844d16b61a468bfe08e673885ddcc3b09c7de18aea7194c810fa695e288c",
+      "now_ms": 1767225299999,
+      "verdict": "expired"
+    },
+    {
+      "name": "时间戳用了秒",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "153fc041f39f81745b50bb481cdfdf7ebf837c110e06d892bbaf951d88975bf5",
+      "now_ms": 1767225600000,
+      "verdict": "bad_timestamp"
+    },
+    {
+      "name": "把 failed 的签名用在 done 上",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "27c90e783a8dada78b054d47c18a4273eb335918152773d136ba170dc32d0ae1",
+      "now_ms": 1767225600000,
+      "verdict": "bad_signature"
+    },
+    {
+      "name": "请求体被改过",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "52f09867d34c3bd65bef159931ef70560d54881895ebe0002324e81a54c8b1fb",
+      "now_ms": 1767225600000,
+      "verdict": "bad_signature"
+    },
+    {
+      "name": "把令牌解成 32 字节再当密钥",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "7332dab2c3c702e28238bd7cffafc5dc2a375aeae837b974da621198a2f720cc",
+      "now_ms": 1767225600000,
+      "verdict": "bad_signature"
+    },
+    {
+      "name": "用了另一个空间的令牌",
+      "job_id": "job_probe_1",
+      "timestamp": "1767225600000",
+      "path": "/internal/engine/t/tn_example/done",
+      "body": "{\"contract\":1,\"job_id\":\"job_probe_1\",\"kind\":\"probe\",\"engine_version\":\"1.0.0\",\"duration_ms\":18250,\"probe\":{\"page_count\":3,\"encrypted\":false,\"permissions\":{\"modify\":true,\"copy\":true},\"scanned_pages\":0,\"char_count\":5120}}",
+      "signature": "42cfd509322df8802e5698152a5499d10d097bc13080f8fa3abe39add1569f98",
+      "now_ms": 1767225600000,
+      "verdict": "bad_signature"
+    }
+  ]
+}

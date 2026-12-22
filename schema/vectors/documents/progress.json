@@ -1,0 +1,65 @@
+{
+  "valid": [
+    {
+      "name": "处理中",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "stage": "process",
+        "pages_done": 20,
+        "pages_total": 60
+      }
+    },
+    {
+      "name": "下载时还不知道页数",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "stage": "download",
+        "pages_done": 0,
+        "pages_total": 0
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "阶段不认识",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "stage": "translate",
+        "pages_done": 20,
+        "pages_total": 60
+      }
+    },
+    {
+      "name": "页数为负",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "stage": "process",
+        "pages_done": -1,
+        "pages_total": 60
+      }
+    },
+    {
+      "name": "缺总页数",
+      "data": {
+        "contract": 1,
+        "job_id": "job_render_1",
+        "stage": "process",
+        "pages_done": 20
+      }
+    },
+    {
+      "name": "版本写成布尔值",
+      "data": {
+        "contract": true,
+        "job_id": "job_render_1",
+        "stage": "process",
+        "pages_done": 20,
+        "pages_total": 60
+      }
+    }
+  ]
+}

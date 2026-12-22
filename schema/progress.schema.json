@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:usevian:translate-engine:1:progress",
+  "title": "进度回调",
+  "description": "POST {callback_url}/progress 的请求体",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "job_id", "stage", "pages_done", "pages_total"],
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "job_id": {
+      "$ref": "#/$defs/opaque_id"
+    },
+    "stage": {
+      "enum": ["download", "process", "upload"]
+    },
+    "pages_done": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500
+    },
+    "pages_total": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500,
+      "description": "要处理的页数，还不知道时为 0"
+    }
+  },
+  "$defs": {
+    "contract": {
+      "description": "契约版本，本版固定为 1",
+      "const": 1
+    },
+    "opaque_id": {
+      "description": "作业编号或空间编号",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$(?!\\n)"
+    }
+  }
+}

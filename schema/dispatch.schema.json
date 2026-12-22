@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:usevian:translate-engine:1:dispatch",
+  "title": "派发消息",
+  "description": "放进队列的消息，不带任何签名地址",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "tenant_id", "job_id"],
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/opaque_id"
+    },
+    "job_id": {
+      "$ref": "#/$defs/opaque_id"
+    }
+  },
+  "$defs": {
+    "contract": {
+      "description": "契约版本，本版固定为 1",
+      "const": 1
+    },
+    "opaque_id": {
+      "description": "作业编号或空间编号",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$(?!\\n)"
+    }
+  }
+}

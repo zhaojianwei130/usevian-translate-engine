@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:usevian:translate-engine:1:layout",
+  "title": "版面报告",
+  "description": "render 的产物 layout.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "extraction_digest", "items", "objects"],
+  "properties": {
+    "contract": {
+      "$ref": "#/$defs/contract"
+    },
+    "extraction_digest": {
+      "$ref": "#/$defs/sha256"
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "bbox", "font_scale", "overflow", "status", "placed_sha256"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/segment_id"
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox",
+            "description": "排版后的外框，按仅译文 PDF 的页面坐标"
+          },
+          "font_scale": {
+            "description": "最终字号与原字号之比，建议保留四位小数",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "overflow": {
+            "description": "缩到最小仍排不下",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": ["translated", "untranslated", "rejected"]
+          },
+          "placed_sha256": {
+            "$ref": "#/$defs/sha256",
+            "description": "排版后从这个位置读回的文字的摘要"
+          }
+        }
+      }
+    },
+    "objects": {
+      "description": "排版结果里的独立公式，用来和段清单比对数量",
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "kind", "bbox"],
+        "properties": {
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "kind": {
+            "const": "formula"
+          },
+          "bbox": {
+            "$ref": "#/$defs/bbox"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "description": "契约版本，本版固定为 1",
+      "const": 1
+    },
+    "sha256": {
+      "description": "SHA-256，64 位小写十六进制",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?!\\n)"
+    },
+    "page": {
+      "description": "原文件里的页号，从 1 开始",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
+    },
+    "segment_id": {
+      "description": "段编号，见 CONTRACT.md 第 4.1 节",
+      "type": "string",
+      "pattern": "^p[1-9][0-9]{0,2}-(0|[1-9][0-9]{0,4})$(?!\\n)"
+    },
+    "bbox": {
+      "description": "[x0, y0, x1, y1]，PDF 页面用户空间坐标，单位点",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}

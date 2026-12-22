@@ -1,0 +1,95 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 顶层就是 dev：忘了写 --env 时只会碰到开发环境
+  "name": "usevian-translate-engine-dev",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-09-01",
+  // 只消费队列，不对外提供任何地址
+  "workers_dev": false,
+  "preview_urls": false,
+  // 只收日志。不要打开 traces：它会记下出网请求的地址，里面有签名
+  "observability": { "enabled": false, "logs": { "enabled": true, "invocation_logs": false } },
+  "vars": {
+    "ENVIRONMENT": "dev",
+    "SYSTEM_ORIGIN": "http://127.0.0.1:8787",
+    "ALLOW_LOCAL_HTTP": "true",
+    "MAX_CONCURRENT": "1",
+    "INSTANCE_TYPE": "standard-3",
+  },
+  // 只声明名字，值用 wrangler secret put 写入
+  "secrets": { "required": ["ENGINE_KEY"] },
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "usevian-translate-engine-dev" }],
+    "consumers": [
+      { "queue": "usevian-translate-engine-dev", "max_batch_size": 1, "max_retries": 100 },
+    ],
+  },
+  // 规格和断网由宿主在启动容器时指定，见 src/slot.ts
+  "containers": [
+    {
+      "class_name": "EngineSlot",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "../Dockerfile" } },
+    },
+  ],
+  "durable_objects": { "bindings": [{ "name": "SLOTS", "class_name": "EngineSlot" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EngineSlot"] }],
+  "env": {
+    "staging": {
+      "name": "usevian-translate-engine-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "SYSTEM_ORIGIN": "https://translate-staging.example.com",
+        "ALLOW_LOCAL_HTTP": "false",
+        "MAX_CONCURRENT": "2",
+        "INSTANCE_TYPE": "standard-3",
+      },
+      "secrets": { "required": ["ENGINE_KEY"] },
+      "queues": {
+        "producers": [{ "binding": "JOBS", "queue": "usevian-translate-engine-staging" }],
+        "consumers": [
+          {
+            "queue": "usevian-translate-engine-staging",
+            "max_batch_size": 1,
+            "max_retries": 100,
+          },
+        ],
+      },
+      "containers": [
+        {
+          "class_name": "EngineSlot",
+          "scheduling_policy": "durable_object",
+          "images": { "base": { "dockerfile": "../Dockerfile" } },
+        },
+      ],
+      "durable_objects": { "bindings": [{ "name": "SLOTS", "class_name": "EngineSlot" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EngineSlot"] }],
+    },
+    "production": {
+      "name": "usevian-translate-engine",
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SYSTEM_ORIGIN": "https://translate.example.com",
+        "ALLOW_LOCAL_HTTP": "false",
+        "MAX_CONCURRENT": "4",
+        "INSTANCE_TYPE": "standard-3",
+      },
+      "secrets": { "required": ["ENGINE_KEY"] },
+      "queues": {
+        "producers": [{ "binding": "JOBS", "queue": "usevian-translate-engine" }],
+        "consumers": [
+          { "queue": "usevian-translate-engine", "max_batch_size": 1, "max_retries": 100 },
+        ],
+      },
+      "containers": [
+        {
+          "class_name": "EngineSlot",
+          "scheduling_policy": "durable_object",
+          "images": { "base": { "dockerfile": "../Dockerfile" } },
+        },
+      ],
+      "durable_objects": { "bindings": [{ "name": "SLOTS", "class_name": "EngineSlot" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EngineSlot"] }],
+    },
+  },
+}
