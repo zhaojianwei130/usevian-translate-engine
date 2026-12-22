@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pymupdf
 
-from . import covers, upstream
+from . import covers, level, upstream
 from .contract import signature
 from .extract import read_chunk
 from .model import EngineError, Placed, Region, Segment
@@ -122,6 +122,8 @@ def render(
             d.mkdir(parents=True)
             part = d / "part.pdf"
             write_chunk(pdf, first, last, part)
+            if parse["ocr_mode"] == "on":
+                level.straighten(part)
             result = upstream.run_chunk(
                 part,
                 d,

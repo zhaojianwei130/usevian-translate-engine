@@ -7,7 +7,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from . import upstream
+from . import level, upstream
 from .contract import clean, signature
 from .model import EngineError, Region, Segment
 from .pdf import chunk_ranges, open_pdf, write_chunk
@@ -79,6 +79,8 @@ def extract(
         d.mkdir(parents=True)
         part = d / "part.pdf"
         turned = write_chunk(pdf, first, last, part)
+        if parse["ocr_mode"] == "on":
+            level.straighten(part)
         result = upstream.run_chunk(
             part,
             d,

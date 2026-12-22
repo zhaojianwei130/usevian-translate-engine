@@ -53,7 +53,7 @@ def _is_scanned(page: pymupdf.Page, chars: int) -> bool:
     return any(_is_page_sized(page, i["bbox"]) for i in page.get_image_info())
 
 
-def _has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
+def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
     """大图盖住页面，文字都看不见：别的软件识别过的扫描页。
 
     看不见有两种做法：文字画成不可见，或者先写文字再用图盖住。按普通页排版的话，
@@ -96,7 +96,7 @@ def probe(path: str | Path) -> dict:
                 n = len("".join(page.get_text().split()))
                 total += n
                 scanned += _is_scanned(page, n)
-                layered += _has_hidden_layer(page, n)
+                layered += has_hidden_layer(page, n)
         except Exception as e:
             raise EngineError("corrupted", type(e).__name__) from None
         p = doc.permissions

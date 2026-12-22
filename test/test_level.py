@@ -1,0 +1,120 @@
+import shutil
+
+import pymupdf
+import pytest
+
+from translate_engine import level
+
+HIDDEN = "3 Tr"
+
+
+def _scan(path, text, *, size=(400, 300), image=True):
+    """大图盖住整页，上面是识别软件写的隐藏文字。text 是内容流里的那一段。"""
+    with pymupdf.open() as d:
+        page = d.new_page(width=size[0], height=size[1])
+        page.insert_text((0, 10), "x", fontname="helv")  # 只为了让页面带上字体
+        if image:
+            pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 30))
+            pix.clear_with(255)
+            pix.set_rect(pymupdf.IRect(10, 10, 30, 12), (0, 0, 0))
+            page.insert_image(page.rect, pixmap=pix)
+        xref = page.get_contents()[0]
+        d.update_stream(xref, b" ")
+        last = page.get_contents()[-1]
+        d.update_stream(last, d.xref_stream(last) + b"\n" + text.encode())
+        d.save(path)
+    return path
+
+
+def _line(matrix, words="Agreement on the supply of goods"):
+    return f"BT /helv 12 Tf {HIDDEN} {matrix} Tm ({words}) Tj ET\n"
+
+
+def _angles(path):
+    with pymupdf.open(path) as d:
+        return [round(a, 4) for page in d for a, *_ in level._lines(page)]
+
+
+# 顺时针斜 1 度、2 度时文字矩阵的前四项（PDF 坐标 y 向上）
+ONE, TWO = "0.99985 -0.01745 0.01745 0.99985", "0.99939 -0.0349 0.0349 0.99939"
+
+
+def test_个别行斜了只摆平那一行_中点不动_底图不动(tmp_path):
+    f = _scan(
+        tmp_path / "a.pdf",
+        _line("1 0 0 1 50 250") + _line("1 0 0 1 50 200") + _line(ONE + " 50 150"),
+    )
+    with pymupdf.open(f) as d:
+        image = d[0].get_image_info()[0]["bbox"]
+        middles = [(b[1] + b[3]) / 2 for *b, _ in _boxes(d[0])]
+    assert _angles(f) == [0, 0, pytest.approx(1, abs=0.01)]
+    assert level.straighten(f) == [0]
+    assert _angles(f) == [0, 0, 0]
+    with pymupdf.open(f) as d:
+        assert d[0].get_image_info()[0]["bbox"] == image
+        after = [(b[1] + b[3]) / 2 for *b, _ in _boxes(d[0])]
+    assert after == pytest.approx(middles, abs=0.5)
+
+
+def _boxes(page):
+    return [
+        (*line["bbox"], None)
+        for block in page.get_text("dict")["blocks"]
+        for line in block.get("lines", [])
+    ]
+
+
+@pytest.mark.parametrize("outer", ["", "0.5 0 0 0.5 0 0 cm\n"])
+def test_整页歪了连底图一起转正(tmp_path, outer):
+    scale = 2 if outer else 1
+    lines = "".join(_line(f"{TWO} {50 * scale} {y * scale}") for y in (250, 200, 150))
+    f = _scan(tmp_path / "a.pdf", "q " + outer + lines + "Q")
+    with pymupdf.open(f) as d:
+        image = pymupdf.Rect(d[0].get_image_info()[0]["bbox"])
+    assert level.straighten(f) == [0]
+    assert _angles(f) == [0, 0, 0]
+    with pymupdf.open(f) as d:
+        # 转过的图外接框变大
+        assert d[0].get_image_info()[0]["bbox"][0] < image.x0 - 1
+
+
+def test_斜度写在外层变换里也认得(tmp_path):
+    f = _scan(tmp_path / "a.pdf", f"q {TWO} 0 0 cm\n" + _line("1 0 0 1 50 200") + "Q")
+    assert level.straighten(f) == [0]
+    assert _angles(f) == [0]
+
+
+def test_字符串里像指令的字不动(tmp_path):
+    words = "q 1 0.02 0 1 5 5 Tm Q and more words"
+    f = _scan(tmp_path / "a.pdf", _line(ONE + " 50 150", words))
+    level.straighten(f)
+    with pymupdf.open(f) as d:
+        assert d[0].get_text().strip() == words
+
+
+@pytest.mark.parametrize(
+    "text,image",
+    [
+        (_line("1 0 0 1 50 150"), True),  # 本来就是平的
+        (_line(ONE + " 50 150").replace(HIDDEN, "0 Tr"), False),  # 看得见的字
+        (_line("0.99255 -0.12187 0.12187 0.99255 50 150"), True),  # 7 度
+        (_line("0 1 -1 0 50 50"), True),  # 竖排
+    ],
+)
+def test_不该动的文件一个字节都不改(tmp_path, text, image):
+    f = _scan(tmp_path / "a.pdf", text, image=image)
+    before = f.read_bytes()
+    assert level.straighten(f) == []
+    assert f.read_bytes() == before
+
+
+def test_同样的输入两遍结果相同(tmp_path):
+    f = _scan(tmp_path / "a.pdf", _line(TWO + " 50 200") + _line(ONE + " 50 150"))
+    g = tmp_path / "b.pdf"
+    shutil.copy(f, g)
+    level.straighten(f)
+    level.straighten(g)
+    with pymupdf.open(f) as a, pymupdf.open(g) as b:
+        assert [a.xref_stream(x) for x in a[0].get_contents()] == [
+            b.xref_stream(x) for x in b[0].get_contents()
+        ]
