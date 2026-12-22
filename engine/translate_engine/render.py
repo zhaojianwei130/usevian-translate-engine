@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pymupdf
 
-from . import upstream
+from . import covers, upstream
 from .contract import signature
 from .extract import read_chunk
 from .model import EngineError, Placed, Region, Segment
@@ -142,6 +142,10 @@ def render(
             shutil.rmtree(d)
         else:
             raise EngineError("segmentation_drift", f"{wrong} 段译文位置不符")
+        if parse["ocr_mode"] == "on":
+            covers.tighten(
+                result.mono, part, [[p.bbox for p in page] for page in result.pages("styles")]
+            )
         # 永远处理整块，只在这里取出需要的页
         keep = [p - first for p in range(first, last + 1) if p in wanted]
         formulas += [r for r in _formulas(part, result.mono, first, regions) if r.page in wanted]
