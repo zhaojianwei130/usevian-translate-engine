@@ -13,8 +13,8 @@ import pymupdf
 from . import covers, level, upstream
 from .contract import signature
 from .extract import read_chunk
-from .model import EngineError, Placed, Region, Segment
-from .pdf import make_dual, merge, open_pdf, write_chunk
+from .model import EngineError, OutputPage, Placed, Region, Segment
+from .pdf import make_dual, merge, open_pdf, page_box, write_chunk
 
 Progress = Callable[[int, int], None]
 
@@ -106,13 +106,14 @@ def render(
     pages: list[int],
     opts: dict,
     on_progress: Progress | None = None,
-) -> tuple[dict[str, Path], list[Placed], list[Region]]:
+) -> tuple[dict[str, Path], list[Placed], list[Region], list[OutputPage]]:
     """opts：lang_out、outputs、alternating、translated_first、font_family。"""
     good, rejected = split_translations(segments, translations)
     wanted = set(pages)
     parts: dict[str, list[tuple[Path, list[int]]]] = {n: [] for n in opts["outputs"]}
     placed: list[Placed] = []
     formulas: list[Region] = []
+    shown: list[OutputPage] = []
     todo = [(n, a, b) for n, (a, b) in enumerate(chunks) if wanted & set(range(a, b + 1))]
     total, done = sum(b - a + 1 for _, a, b in todo), 0
     for n, first, last in todo:
@@ -151,6 +152,8 @@ def render(
         # 永远处理整块，只在这里取出需要的页
         keep = [p - first for p in range(first, last + 1) if p in wanted]
         formulas += [r for r in _formulas(part, result.mono, first, regions) if r.page in wanted]
+        with pymupdf.open(result.mono) as doc:
+            shown += [OutputPage(first + p, page_box(doc[p]), doc[p].rotation) for p in keep]
         for name in opts["outputs"]:
             kept = work / f"{name}-{n}.pdf"
             if name == "dual":
@@ -185,7 +188,7 @@ def render(
         )
         for path, _ in items:
             path.unlink()
-    return files, placed, formulas
+    return files, placed, formulas, shown
 
 
 def _pages_each(name: str, opts: dict) -> int:

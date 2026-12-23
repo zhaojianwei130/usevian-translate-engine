@@ -143,6 +143,111 @@
           }
         ]
       }
+    },
+    {
+      "name": "给出输出页",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "bbox": [72, 700, 300.5, 718],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+          },
+          {
+            "id": "p1-2",
+            "bbox": [72, 640, 290.12, 690],
+            "font_scale": 0.92,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "f57cdba8f72cbd0ec18ae70871e50851a08a0597cacf05eb5016fbac1333cf9a"
+          },
+          {
+            "id": "p1-4",
+            "bbox": [72, 80, 290, 120],
+            "font_scale": 0.5,
+            "overflow": true,
+            "status": "translated",
+            "placed_sha256": "9c4a357954ad2b33dfa3e3de17aabf8533bda60dc3a09caa018560a4c93759e4"
+          },
+          {
+            "id": "p1-3",
+            "bbox": [280, 30, 320, 40],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+          },
+          {
+            "id": "p2-1",
+            "bbox": [72, 700, 290, 720],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "22cc376b0b82fabd4e24289242c92637ca168429512ef2a0db8d2486ae4722ff"
+          },
+          {
+            "id": "p2-2",
+            "bbox": [80, 500, 120, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b"
+          },
+          {
+            "id": "p2-3",
+            "bbox": [210, 500, 230, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58"
+          },
+          {
+            "id": "p2-4",
+            "bbox": [72, 400, 290, 410],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          },
+          {
+            "id": "p3-1",
+            "bbox": [72, 700, 290, 710],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "rejected",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          }
+        ],
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 2,
+            "box": [0, 0, 612, 792],
+            "rotation": 0
+          },
+          {
+            "page": 3,
+            "box": [20, 18, 782, 610],
+            "rotation": 0
+          }
+        ]
+      }
     }
   ],
   "invalid": [
@@ -759,6 +864,284 @@
             "bbox": [200, 560, 400, 590]
           }
         ]
+      }
+    },
+    {
+      "name": "输出页没有旋转属性",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "bbox": [72, 700, 300.5, 718],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+          },
+          {
+            "id": "p1-2",
+            "bbox": [72, 640, 290.12, 690],
+            "font_scale": 0.92,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "f57cdba8f72cbd0ec18ae70871e50851a08a0597cacf05eb5016fbac1333cf9a"
+          },
+          {
+            "id": "p1-4",
+            "bbox": [72, 80, 290, 120],
+            "font_scale": 0.5,
+            "overflow": true,
+            "status": "translated",
+            "placed_sha256": "9c4a357954ad2b33dfa3e3de17aabf8533bda60dc3a09caa018560a4c93759e4"
+          },
+          {
+            "id": "p1-3",
+            "bbox": [280, 30, 320, 40],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+          },
+          {
+            "id": "p2-1",
+            "bbox": [72, 700, 290, 720],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "22cc376b0b82fabd4e24289242c92637ca168429512ef2a0db8d2486ae4722ff"
+          },
+          {
+            "id": "p2-2",
+            "bbox": [80, 500, 120, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b"
+          },
+          {
+            "id": "p2-3",
+            "bbox": [210, 500, 230, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58"
+          },
+          {
+            "id": "p2-4",
+            "bbox": [72, 400, 290, 410],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          },
+          {
+            "id": "p3-1",
+            "bbox": [72, 700, 290, 710],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "rejected",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          }
+        ],
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792]
+          }
+        ]
+      }
+    },
+    {
+      "name": "输出页的旋转不是直角",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "bbox": [72, 700, 300.5, 718],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+          },
+          {
+            "id": "p1-2",
+            "bbox": [72, 640, 290.12, 690],
+            "font_scale": 0.92,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "f57cdba8f72cbd0ec18ae70871e50851a08a0597cacf05eb5016fbac1333cf9a"
+          },
+          {
+            "id": "p1-4",
+            "bbox": [72, 80, 290, 120],
+            "font_scale": 0.5,
+            "overflow": true,
+            "status": "translated",
+            "placed_sha256": "9c4a357954ad2b33dfa3e3de17aabf8533bda60dc3a09caa018560a4c93759e4"
+          },
+          {
+            "id": "p1-3",
+            "bbox": [280, 30, 320, 40],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+          },
+          {
+            "id": "p2-1",
+            "bbox": [72, 700, 290, 720],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "22cc376b0b82fabd4e24289242c92637ca168429512ef2a0db8d2486ae4722ff"
+          },
+          {
+            "id": "p2-2",
+            "bbox": [80, 500, 120, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b"
+          },
+          {
+            "id": "p2-3",
+            "bbox": [210, 500, 230, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58"
+          },
+          {
+            "id": "p2-4",
+            "bbox": [72, 400, 290, 410],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          },
+          {
+            "id": "p3-1",
+            "bbox": [72, 700, 290, 710],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "rejected",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          }
+        ],
+        "pages": [
+          {
+            "page": 1,
+            "box": [0, 0, 612, 792],
+            "rotation": 45
+          }
+        ]
+      }
+    },
+    {
+      "name": "输出页是空数组",
+      "data": {
+        "contract": 1,
+        "extraction_digest": "cdb4c58c828d0c41e7d5e2718e683d958bed05c8b08c056e231de708f14e263d",
+        "items": [
+          {
+            "id": "p1-1",
+            "bbox": [72, 700, 300.5, 718],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "c1d578a269db9798c00717a09639cab499dc708e598912ad605d43d905d49cf4"
+          },
+          {
+            "id": "p1-2",
+            "bbox": [72, 640, 290.12, 690],
+            "font_scale": 0.92,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "f57cdba8f72cbd0ec18ae70871e50851a08a0597cacf05eb5016fbac1333cf9a"
+          },
+          {
+            "id": "p1-4",
+            "bbox": [72, 80, 290, 120],
+            "font_scale": 0.5,
+            "overflow": true,
+            "status": "translated",
+            "placed_sha256": "9c4a357954ad2b33dfa3e3de17aabf8533bda60dc3a09caa018560a4c93759e4"
+          },
+          {
+            "id": "p1-3",
+            "bbox": [280, 30, 320, 40],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "ded61ffd4d21a88f8c88ec7a6cbf5f7589ebdecae7f79adb12b2d14d6cca950b"
+          },
+          {
+            "id": "p2-1",
+            "bbox": [72, 700, 290, 720],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "22cc376b0b82fabd4e24289242c92637ca168429512ef2a0db8d2486ae4722ff"
+          },
+          {
+            "id": "p2-2",
+            "bbox": [80, 500, 120, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "translated",
+            "placed_sha256": "cc2e16df5e390abd8b5f310006c01a03f4e2df52975e0fe76e2e8cff8ac7025b"
+          },
+          {
+            "id": "p2-3",
+            "bbox": [210, 500, 230, 510],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "18ed019486eb7ba1b2425746065deabe63e79e59d907ff99c5e82f1ee6ef3d58"
+          },
+          {
+            "id": "p2-4",
+            "bbox": [72, 400, 290, 410],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "untranslated",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          },
+          {
+            "id": "p3-1",
+            "bbox": [72, 700, 290, 710],
+            "font_scale": 1,
+            "overflow": false,
+            "status": "rejected",
+            "placed_sha256": "0474d01cdfa5e5bedd97a96b6529cf00da6fb573e756f08b9e1e44d11ee1b8d1"
+          }
+        ],
+        "objects": [
+          {
+            "page": 1,
+            "kind": "formula",
+            "bbox": [200, 560, 400, 590]
+          }
+        ],
+        "pages": []
       }
     }
   ]

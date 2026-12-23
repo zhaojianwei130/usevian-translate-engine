@@ -80,7 +80,7 @@ def run(d: Path) -> dict:
     pages = r.get("pages") or list(range(1, page_count + 1))
     if pages[-1] > page_count:
         raise EngineError("invalid_job", "页号超过总页数")
-    files, placed, formulas = render(
+    files, placed, formulas, shown = render(
         pdf, d, out, parse, segments, chunks, items, pages,
         {
             "lang_out": r["lang_out"],
@@ -95,7 +95,7 @@ def run(d: Path) -> dict:
         if path.stat().st_size > contract.MAX_PDF_BYTES:
             raise EngineError("too_large", f"{name} 超过 100 MB")
     contract.write_json(
-        out / "layout.json", "layout", contract.layout_json(digest, placed, formulas)
+        out / "layout.json", "layout", contract.layout_json(digest, placed, formulas, shown)
     )
     return {"files": {**{n: p.name for n, p in files.items()}, "layout": "layout.json"}}
 

@@ -911,6 +911,109 @@
         }
       ],
       "expect": []
+    },
+    {
+      "name": "版面报告给出全部输出页",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/pages",
+          "value": [
+            {
+              "page": 1,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 2,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 3,
+              "box": [20, 18, 782, 610],
+              "rotation": 0
+            }
+          ]
+        }
+      ],
+      "expect": []
+    },
+    {
+      "name": "输出页少一页",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/pages",
+          "value": [
+            {
+              "page": 1,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 2,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            }
+          ]
+        }
+      ],
+      "expect": ["pages_invalid"]
+    },
+    {
+      "name": "输出页次序颠倒",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/pages",
+          "value": [
+            {
+              "page": 2,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 1,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 3,
+              "box": [20, 18, 782, 610],
+              "rotation": 0
+            }
+          ]
+        }
+      ],
+      "expect": ["pages_invalid"]
+    },
+    {
+      "name": "输出页的可见范围没有高度",
+      "check": "layout",
+      "set": [
+        {
+          "path": "/layout/pages",
+          "value": [
+            {
+              "page": 1,
+              "box": [0, 792, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 2,
+              "box": [0, 0, 612, 792],
+              "rotation": 0
+            },
+            {
+              "page": 3,
+              "box": [20, 18, 782, 610],
+              "rotation": 0
+            }
+          ]
+        }
+      ],
+      "expect": ["pages_invalid"]
     }
   ]
 }

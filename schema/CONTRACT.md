@@ -262,6 +262,21 @@ min_text_length=<…>
 
 **旋转页的坐标。** 原 PDF 里靠旋转属性才显示成正的页，摆正后输出，在输出 PDF 里旋转属性为 0。所以 `layout.json` 的坐标与段清单的坐标不是同一个坐标系，不能直接相减或比较：显示原文用段清单的外框配原 PDF，显示译文用版面报告的外框配仅译文 PDF，两者按段编号对应。
 
+要在两边之间换算（例如看译文有没有盖住原来的图），用 `pages`。它可以没有（旧版引擎不给），这时不要猜：摆正是绕原页的 MediaBox 转的，段清单里没有这个框，只凭可见范围推不出位置。
+
+`pages` 恰好是全部输出页，升序。`box` 是仅译文 PDF 该页的可见范围，`rotation` 是它的旋转属性：摆正过的页是 0；旋转后文字反而侧着的页不摆正，保留原来的角度，坐标也不变。
+
+设段清单里该页可见范围为 `[x0, y0, x1, y1]`、旋转 `R`，版面报告里该页可见范围的左下角为 `(X0, Y0)`、旋转 `R'`，转动量是 `R − R'`（不足 0 时加 360）。原 PDF 里的点 `(x, y)` 落在：
+
+| 转动量 | 译文 PDF 里的位置            |
+| ------ | ---------------------------- |
+| 0      | `(X0 + x − x0, Y0 + y − y0)` |
+| 90     | `(X0 + y − y0, Y0 + x1 − x)` |
+| 180    | `(X0 + x1 − x, Y0 + y1 − y)` |
+| 270    | `(X0 + y1 − y, Y0 + x − x0)` |
+
+外框换算两个对角的点，再各取小的和大的。`vectors/turns.json` 有实际跑出来的例子。扫描页另有 `skew` 的，段清单和版面报告的外框都按转正后的页面写，不用再管它。
+
 ### 7.4 输出
 
 | 参数               | 含义                                                                                |
@@ -365,27 +380,27 @@ X-Translate-Signature: hex(HMAC-SHA256(key = callback_token, message = 时间戳
 
 `vectors/rules.json` 用这里的名字。
 
-| 名字                         | 规则                                                                         |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| `callback_path_mismatch`     | 作业：`callback_url` 的路径是 `/internal/engine/t/{tenant_id}`               |
-| `outputs_mismatch`           | 作业：`output_urls` 里的 `mono`、`dual` 与 `outputs` 恰好对应                |
-| `pages_not_ascending`        | 作业：`render.pages` 升序                                                    |
-| `extraction_digest_mismatch` | 三种文件：解析摘要与 5.2 算出的相同                                          |
-| `pages_invalid`              | 段清单：`pages` 恰好是 1 到 `page_count`，升序；`box` 的宽和高都大于 0       |
-| `chunks_invalid`             | 段清单：块符合第 3 节的公式                                                  |
-| `id_mismatch`                | 段清单：编号里的页号等于 `page`                                              |
-| `id_duplicate`               | 段清单、译文：编号不重复                                                     |
-| `order_invalid`              | 段清单：`order` 等于下标加 1，且页号不倒退                                   |
-| `flow_invalid`               | 段清单：每个 `flow` 至少两段，都在同一块                                     |
-| `skip_invalid`               | 段清单：原文没有配对时 `skip` 不为 `null`；配对时不为 `placeholder_conflict` |
-| `page_out_of_range`          | 段清单：页号不超过总页数。版面报告：`objects` 都在输出页上                   |
-| `bbox_invalid`               | 段清单、版面报告：`x0 ≤ x1`、`y0 ≤ y1`                                       |
-| `source_sha256_mismatch`     | 段清单：摘要与 `source` 相符。译文：与段清单相符                             |
-| `text_not_unicode`           | 段清单、译文：没有落单的代理项                                               |
-| `id_unknown`                 | 译文：编号在段清单里                                                         |
-| `segment_skipped`            | 译文：对应的段 `skip` 为 `null`                                              |
-| `items_mismatch`             | 版面报告：恰好是输出页上的全部段                                             |
-| `status_mismatch`            | 版面报告：`status` 与 7.3 的表相符                                           |
+| 名字                         | 规则                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `callback_path_mismatch`     | 作业：`callback_url` 的路径是 `/internal/engine/t/{tenant_id}`                                                              |
+| `outputs_mismatch`           | 作业：`output_urls` 里的 `mono`、`dual` 与 `outputs` 恰好对应                                                               |
+| `pages_not_ascending`        | 作业：`render.pages` 升序                                                                                                   |
+| `extraction_digest_mismatch` | 三种文件：解析摘要与 5.2 算出的相同                                                                                         |
+| `pages_invalid`              | 段清单：`pages` 恰好是 1 到 `page_count`，升序；`box` 的宽和高都大于 0。版面报告：给了 `pages` 时恰好是全部输出页，其余相同 |
+| `chunks_invalid`             | 段清单：块符合第 3 节的公式                                                                                                 |
+| `id_mismatch`                | 段清单：编号里的页号等于 `page`                                                                                             |
+| `id_duplicate`               | 段清单、译文：编号不重复                                                                                                    |
+| `order_invalid`              | 段清单：`order` 等于下标加 1，且页号不倒退                                                                                  |
+| `flow_invalid`               | 段清单：每个 `flow` 至少两段，都在同一块                                                                                    |
+| `skip_invalid`               | 段清单：原文没有配对时 `skip` 不为 `null`；配对时不为 `placeholder_conflict`                                                |
+| `page_out_of_range`          | 段清单：页号不超过总页数。版面报告：`objects` 都在输出页上                                                                  |
+| `bbox_invalid`               | 段清单、版面报告：`x0 ≤ x1`、`y0 ≤ y1`                                                                                      |
+| `source_sha256_mismatch`     | 段清单：摘要与 `source` 相符。译文：与段清单相符                                                                            |
+| `text_not_unicode`           | 段清单、译文：没有落单的代理项                                                                                              |
+| `id_unknown`                 | 译文：编号在段清单里                                                                                                        |
+| `segment_skipped`            | 译文：对应的段 `skip` 为 `null`                                                                                             |
+| `items_mismatch`             | 版面报告：恰好是输出页上的全部段                                                                                            |
+| `status_mismatch`            | 版面报告：`status` 与 7.3 的表相符                                                                                          |
 
 ## 12. 已用实际运行确认
 

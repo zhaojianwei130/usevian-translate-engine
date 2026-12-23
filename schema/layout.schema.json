@@ -67,6 +67,30 @@
           }
         }
       }
+    },
+    "pages": {
+      "description": "输出页，一页一项，升序。旧版引擎不给",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "box", "rotation"],
+        "properties": {
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "box": {
+            "$ref": "#/$defs/bbox",
+            "description": "仅译文 PDF 该页的可见范围，坐标与 items 的外框相同"
+          },
+          "rotation": {
+            "description": "仅译文 PDF 该页的旋转属性，顺时针度数。引擎摆正过的页是 0",
+            "enum": [0, 90, 180, 270]
+          }
+        }
+      }
     }
   },
   "$defs": {

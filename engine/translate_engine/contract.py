@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from jsonschema import Draft202012Validator
 
 from . import ENGINE_VERSION
-from .model import EngineError, Placed, Region, Segment
+from .model import EngineError, OutputPage, Placed, Region, Segment
 
 MAX_SEGMENTS = 50_000
 MAX_JSON_BYTES = 16 << 20
@@ -174,7 +174,9 @@ def read_translations(data: dict, digest: str, segments: list[Segment]) -> dict[
     return out
 
 
-def layout_json(digest: str, placed: list[Placed], formulas: list[Region]) -> dict:
+def layout_json(
+    digest: str, placed: list[Placed], formulas: list[Region], pages: list[OutputPage]
+) -> dict:
     return {
         "contract": 1,
         "extraction_digest": digest,
@@ -190,6 +192,9 @@ def layout_json(digest: str, placed: list[Placed], formulas: list[Region]) -> di
             for p in placed
         ],
         "objects": _regions(formulas),
+        "pages": [
+            {"page": p.page, "box": _box(p.box), "rotation": p.rotation} for p in pages
+        ],
     }
 
 

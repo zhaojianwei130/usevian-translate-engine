@@ -38,6 +38,15 @@ class Region:
 
 
 @dataclass
+class OutputPage:
+    """仅译文 PDF 里的一页。摆正绕 MediaBox 转，系统那边没有这个框，要靠它换算坐标。"""
+
+    page: int  # 原文件里的页号
+    box: Box
+    rotation: int
+
+
+@dataclass
 class Placed:
     """排版后一个段的实际情况。"""
 

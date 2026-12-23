@@ -57,6 +57,25 @@ def compare_placeholders(source, text):
     return "ok" if actual == placeholder_signature(source) else "mismatch"
 
 
+def turned(box, source, output):
+    """原 PDF 里的外框在仅译文 PDF 里的位置，见第 7.3 节。"""
+    x0, y0, x1, y1 = source["box"]
+    left, bottom = output["box"][:2]
+    turn = (source["rotation"] - output["rotation"]) % 360
+
+    def at(x, y):
+        dx, dy = {
+            0: (x - x0, y - y0),
+            90: (y - y0, x1 - x),
+            180: (x1 - x, y1 - y),
+            270: (y1 - y, x - x0),
+        }[turn]
+        return left + dx, bottom + dy
+
+    (ax, ay), (bx, by) = at(*box[:2]), at(*box[2:])
+    return [min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)]
+
+
 def hmac_hex(key, message):
     return hmac.new(key.encode("utf-8"), message, hashlib.sha256).hexdigest()
 
@@ -164,6 +183,12 @@ def checks():
         body = case["body"].encode("utf-8")
         args = (token, case["timestamp"], case["path"], body, case["signature"], case["now_ms"])
         yield f"签名：{case['name']}", verify_callback(*args), case["verdict"]
+
+    for case in load("turns.json")["cases"]:
+        for n, pair in enumerate(case["boxes"], 1):
+            found = turned(pair["original"], case["from"], case["to"])
+            near = all(abs(a - b) <= 0.02 for a, b in zip(found, pair["output"], strict=True))
+            yield f"{case['name']}，第 {n} 个外框", near, True
 
     # 段清单样例里的原文摘要
     for example in load("documents/segments.json")["valid"]:

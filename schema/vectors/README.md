@@ -1,15 +1,16 @@
 # 测试向量
 
-| 文件                | 内容                                                                | 怎么用                                                                   |
-| ------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `documents/*.json`  | 八种 JSON 各自的合法、不合法例子                                    | 对每个 `data` 做 Schema 校验，`valid` 应全部通过，`invalid` 应全部不通过 |
-| `rules.json`        | 通过 Schema 之后还要查的规则                                        | 文件开头的 `about` 有说明；规则表在 `CONTRACT.md` 第 11 节               |
-| `digests.json`      | 文字摘要、解析摘要                                                  | 逐条重算比较                                                             |
-| `placeholders.json` | 占位符切分与比较                                                    | 逐条重算比较                                                             |
-| `signatures.json`   | 回调令牌与签名。密钥是编造的                                        | 逐条重算；`verdict` 是接收方应得的结论                                   |
-| `pdf/*.pdf`         | 自造 PDF，由 `make_pdfs.py` 生成                                    | 作为引擎的输入                                                           |
-| `pdf/expected.json` | 这些 PDF 的期望结果                                                 | 见下                                                                     |
-| `verify.py`         | 用 Python 标准库重算以上全部摘要、签名、占位符，并重新生成 PDF 比较 | `python3 verify.py`                                                      |
+| 文件                | 内容                                                                          | 怎么用                                                                   |
+| ------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `documents/*.json`  | 八种 JSON 各自的合法、不合法例子                                              | 对每个 `data` 做 Schema 校验，`valid` 应全部通过，`invalid` 应全部不通过 |
+| `rules.json`        | 通过 Schema 之后还要查的规则                                                  | 文件开头的 `about` 有说明；规则表在 `CONTRACT.md` 第 11 节               |
+| `digests.json`      | 文字摘要、解析摘要                                                            | 逐条重算比较                                                             |
+| `placeholders.json` | 占位符切分与比较                                                              | 逐条重算比较                                                             |
+| `signatures.json`   | 回调令牌与签名。密钥是编造的                                                  | 逐条重算；`verdict` 是接收方应得的结论                                   |
+| `pdf/*.pdf`         | 自造 PDF，由 `make_pdfs.py` 生成                                              | 作为引擎的输入                                                           |
+| `pdf/expected.json` | 这些 PDF 的期望结果                                                           | 见下                                                                     |
+| `turns.json`        | 旋转页的外框从原 PDF 换算到仅译文 PDF                                         | 按 `CONTRACT.md` 第 7.3 节逐条重算，相差不超过 0.02                      |
+| `verify.py`         | 用 Python 标准库重算以上全部摘要、签名、占位符和坐标换算，并重新生成 PDF 比较 | `python3 verify.py`                                                      |
 
 ## `pdf/expected.json`
 

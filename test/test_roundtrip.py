@@ -1,6 +1,8 @@
 """解析再回填，走完整作业。要加载版面模型，用 pytest -m model 单独运行。"""
 
+import sys
 from collections import Counter
+from pathlib import Path
 
 import pymupdf
 import pytest
@@ -8,6 +10,7 @@ from jobs import fake, load, run_job
 
 from translate_engine import contract
 from translate_engine.model import EngineError
+from translate_engine.pdf import page_box
 
 pytestmark = pytest.mark.model
 PARSE = {"chunk_pages": 2}
@@ -78,6 +81,7 @@ def test_只输出一页_只有这一页的译文(parsed, items, tmp_path):
     mine = [s["id"] for s in parsed[1]["segments"] if s["page"] == 2]
     assert [i["id"] for i in layout["items"]] == mine
     assert sorted(p.name for p in out.iterdir()) == ["layout.json", "mono.pdf"]
+    assert [p["page"] for p in layout["pages"]] == [2]
     with pymupdf.open(out / "mono.pdf") as d:
         assert d.page_count == 1
         for i, t in items.items():
@@ -120,3 +124,40 @@ def test_清单的分块不对或译文编号不存在_不开始排版(parsed, t
     for segments, items in ((parsed[1] | {"chunks": one}, {}), (None, {"p9-1": "译文"})):
         with pytest.raises(EngineError, match="invalid_job"):
             refill(parsed, tmp_path, items, segments)
+
+
+@pytest.mark.parametrize("rotation", [0, 90, 180, 270])
+@pytest.mark.parametrize("upright", [True, False])
+def test_旋转页给出输出页的框_外框能从原文换算过去(tmp_path, rotation, upright):
+    sys.path.insert(0, str(Path(__file__).parents[1] / "schema" / "vectors"))
+    from verify import turned
+
+    # 文字按显示方向正着写，或者固定横着写（旋转后反而侧着，引擎不摆正）
+    turn = rotation if upright else 0
+    src = tmp_path / "r.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page()
+        for n, size in enumerate((16, 10, 10)):
+            at = {0: (150, 250 + 90 * n), 90: (250 + 90 * n, 600),
+                  180: (450, 500 - 90 * n), 270: (450 - 90 * n, 200)}[turn]
+            page.insert_text(at, f"Paragraph {n} starts here.", fontsize=size, rotate=turn)
+        # 裁剪框四边留的宽度都不同：绕可见范围转和绕 MediaBox 转，结果不一样
+        d.xref_set_key(page.xref, "MediaBox", "[-20 -30 640 842]")
+        d.xref_set_key(page.xref, "CropBox", "[10 20 600 790]")
+        d.xref_set_key(page.xref, "Rotate", str(rotation))
+        d.save(src)
+    _, out = run_job(tmp_path, src, "extract")
+    data = load(out / "segments.json")
+    # 译文与原文相同，排版后的外框就该在原处
+    same = {s["id"]: s["source"] for s in data["segments"] if not s["skip"]}
+    assert len(same) == 3
+    _, out = run_job(tmp_path, src, "render", None, data, same, lang_out="en")
+    layout = load(out / "layout.json")
+    (shown,) = layout["pages"]
+    assert (shown["page"], shown["rotation"]) == (1, 0 if upright else rotation)
+    with pymupdf.open(out / "mono.pdf") as d:
+        assert shown["box"] == pytest.approx(page_box(d[0]), abs=0.01)
+        assert shown["rotation"] == d[0].rotation
+    placed = {i["id"]: i["bbox"] for i in layout["items"]}
+    for s in data["segments"]:
+        assert turned(s["bbox"], data["pages"][0], shown) == pytest.approx(placed[s["id"]], abs=0.05)
