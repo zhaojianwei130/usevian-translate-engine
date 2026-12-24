@@ -1,4 +1,4 @@
-"""上游补丁（patches/）修的四处。没装打过补丁的 BabelDOC 时整个文件跳过，不冒充通过。"""
+"""上游补丁（patches/）修的七处。没装打过补丁的 BabelDOC 时整个文件跳过，不冒充通过。"""
 
 import re
 from importlib.metadata import version
@@ -47,6 +47,38 @@ def centered(page, y, lines, size, font="tibo"):
     return y
 
 
+# 浏览器打印的列表，圆点是画的，文字里没有符号。各项另写，免得和第一页的列表同文
+DRAWN = [
+    "Close the inlet valve before the pump is moved.",
+    "Drain the casing and keep the water that is collected there, because the\n"
+    "laboratory needs it for the wear test.",
+    "Lift the motor with two people.",
+    "Store the parts in a dry room.",
+]
+# 只有一行旁边有图形，不是列表
+MARKED = [
+    "The pressure rises slowly at first and then stays at the same level for most of the day,",
+    "which is why the operator reads the gauge only twice in each shift and writes down both",
+    "values in the log book that is kept next to the control panel.",
+]
+
+
+def drawn(page):
+    y = write(page, 72, 72, ["Prepare the pump for transport in the following order."])
+    for item in DRAWN:
+        page.draw_circle((80, y - 3.5), 1.6, color=None, fill=(0, 0, 0))
+        y = write(page, 92, y, item.split("\n"))
+    y += 24
+    page.draw_circle((64, y + 14 - 3.5), 1.6, color=None, fill=(0, 0, 0))
+    y = write(page, 72, y, MARKED) + 24
+    # 蓝色书名恰好在行尾结束，下一行接正文
+    first = "The full procedure is described in the printed copy of the "
+    page.insert_text((72, y), first, fontsize=11, fontname="tiro")
+    x = 72 + pymupdf.get_text_length(first, "tiro", 11)
+    page.insert_text((x, y), "Pump Transport Guide", fontsize=11, fontname="tiit", color=(0, 0, 1))
+    write(page, 72, y + 14, ["which every operator receives on the first day of the training course."])
+
+
 @pytest.fixture(scope="module")
 def parsed(tmp_path_factory):
     d = tmp_path_factory.mktemp("patch")
@@ -71,6 +103,7 @@ def parsed(tmp_path_factory):
     page.insert_text((72, y + 14), "Maintenance", **book)
     x = 72 + pymupdf.get_text_length("Maintenance", "tiit", 11)
     page.insert_text((x, y + 14), ", which was printed for this test only.", fontsize=11, fontname="tiro")
+    drawn(doc.new_page())
     doc.save(d / "a.pdf")
     _, out = run_job(d, d / "a.pdf", "extract")
     return d / "a.pdf", load(out / "segments.json")
@@ -87,6 +120,22 @@ def test_列表项各自成段(parsed, kind):
     sources = [re.sub(r"\s+", " ", s["source"]) for s in parsed[1]["segments"] if s["page"] == 1]
     wanted = [f"{m} {s}".replace("\n", " ") for m, s in zip(MARKS[kind], STEPS, strict=True)]
     assert [s for s in sources if s in wanted] == wanted
+
+
+def test_圆点是画出来的列表也逐项成段(parsed):
+    sources = [re.sub(r"\s+", " ", s["source"]) for s in parsed[1]["segments"] if s["page"] == 3]
+    wanted = [s.replace("\n", " ") for s in DRAWN]
+    assert [s for s in sources if s in wanted] == wanted
+
+
+def test_只有一行旁边有图形的段不拆开(parsed):
+    assert find(parsed, MARKED[0])["source"] == " ".join(MARKED)
+
+
+def test_样式在行尾结束时_与下一行之间有空格(parsed):
+    [found] = [s["source"] for s in parsed[1]["segments"] if "Pump Transport Guide" in s["source"]]
+    assert "Pump Transport Guide</style>" in found
+    assert "Transport Guide which every operator" in re.sub(r"</?style[^>]*>", "", found)
 
 
 def test_换行后恰好以编号或短横线开头的正文不拆开(parsed):
@@ -142,3 +191,27 @@ def test_行尾不拆开英文单词(page):
 def test_原样保留的词组跨行处仍有空格(page):
     text = re.sub(r"\s+", " ", page.get_text())
     assert "Their Maintenance" in text
+
+
+def test_扫描件里认出来的符号当文字_不当公式原样保留(tmp_path):
+    # 文字层看不见，用的是没有字形的占位字体；当公式保留的话，译文页上会印出黑块
+    texts = [
+        "The ring has the density ρ and the clearance doubles when the value of k = 0.04 is",
+        "reached, so the operator notes the coefficient ζ in the log book after every shift and",
+        "compares it with the value that was measured on the first day.",
+        "• Check the gauge before the start of every shift.",
+        "• Close the valve when the shift is over.",
+    ]
+    doc = pymupdf.open()
+    page = doc.new_page()
+    font = pymupdf.Font("cjk")
+    writer = pymupdf.TextWriter(page.rect)
+    for i, text in enumerate(texts):
+        writer.append((72, 100 + 16 * i + 20 * (i > 2)), text, font=font, fontsize=11)
+    writer.write_text(page, render_mode=3)
+    doc.save(tmp_path / "scan.pdf")
+    _, out = run_job(tmp_path, tmp_path / "scan.pdf", "extract", {"ocr_mode": "on"})
+    sources = [re.sub(r"\s+", " ", s["source"]) for s in load(out / "segments.json")["segments"]]
+    assert not [s for s in sources if re.search(r"\{v\d+\}", s)]
+    assert {"ρ", "=", "ζ"} <= set("".join(sources))
+    assert [s for s in sources if s.startswith("•")] == texts[3:]
