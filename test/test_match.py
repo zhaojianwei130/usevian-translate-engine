@@ -2,7 +2,8 @@
 
 from types import SimpleNamespace
 
-from translate_engine.upstream import match_tracked
+from translate_engine.extract import read_chunk
+from translate_engine.upstream import _Lookup, match_tracked
 
 
 def pages(*texts):
@@ -44,3 +45,34 @@ def test_字符相同只是先后不同_唯一时认_有歧义不认():
     assert match_tracked(pages(["Llama 27B 1 34B"]), tracked([["Llama 27 1 34 B B"]]))[2] == 0
     assert match_tracked(pages(["ab c", "ba c"]), tracked([["c ab"]]))[2] == 1
     assert match_tracked(pages(["abc"]), tracked([["abd"]]))[2] == 1
+
+
+def test_接续的另一半没有文字时_剩下那段不算接续():
+    def page(*texts):
+        return [
+            SimpleNamespace(
+                id=str(k), text=t, role="plain text", bbox=(0, 0, 1, 1), vertical=False
+            )
+            for k, t in enumerate(texts)
+        ]
+
+    result = SimpleNamespace(
+        pages=lambda _: [page("上半句", "另一段"), page("甲", "乙")],
+        tracked=lambda: tracked(
+            [["另一段"], []], cross_page=[["上半句"]], cross_column=[["甲", "乙"]]
+        ),
+        regions=lambda: [],
+    )
+    flows = {s.source: s.flow for s in read_chunk(result, 0, 1)[0]}
+    assert flows["上半句"] is flows["另一段"] is None
+    assert flows["甲"] == flows["乙"] is not None
+
+
+def test_查译文时可以跳过上游单独来问的段():
+    groups = [[("1", "a"), ("2", "单独"), ("3", "b")]]
+    lookup = _Lookup("en", "zh-CN", groups, {"1": "甲", "2": "独", "3": "乙"})
+    assert lookup.batch(["a", "b"]) == ["甲", "乙"]
+    assert lookup.batch(["单独"]) == ["独"]
+    assert lookup.unknown == 0
+    assert lookup.batch(["b", "a"]) == ["b", "a"]
+    assert lookup.unknown == 2

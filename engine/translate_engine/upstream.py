@@ -120,12 +120,21 @@ class _Lookup(_Collector):
                 if [s for _, s in part] == sources and not any(
                     i in self.used for i, _ in part
                 ):
-                    self.used.update(i for i, _ in part)
-                    for i, s in part:
-                        self.given[s.strip()].append(i)
-                    return [self.translations.get(i, s) for i, s in part]
+                    return self._take(part)
+        # 接续组只剩一段时，它在段清单里归到本页，上游却另外单独来问，本页那一批就跳过了它
+        for group in self.groups:
+            rest = iter([(i, s) for i, s in group if i not in self.used])
+            part = [next((x for x in rest if x[1] == want), None) for want in sources]
+            if None not in part:
+                return self._take(part)
         self.unknown += n
         return sources
+
+    def _take(self, part: list[tuple[str, str]]) -> list[str]:
+        self.used.update(i for i, _ in part)
+        for i, s in part:
+            self.given[s.strip()].append(i)
+        return [self.translations.get(i, s) for i, s in part]
 
     def single(self, source):
         ids = self.given.get(source.strip())

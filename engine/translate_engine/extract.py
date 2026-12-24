@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
@@ -57,6 +58,11 @@ def read_chunk(
                     skip=skip,
                 )
             )
+    # 接续的另一半没有文字、不翻译时，组里只剩一段，它就不接着谁：契约要求一组至少两段
+    members = Counter(s.flow for s in segments)
+    for s in segments:
+        if members[s.flow] < 2:
+            s.flow = None
     regions = [
         Region(first_page + i, kind, box)
         for i, page in enumerate(result.regions())
