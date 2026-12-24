@@ -65,7 +65,7 @@ def _place(result, segments, good, rejected, first) -> tuple[list[Placed], int]:
         # 保留原文时，读回的文字没有占位符，与排版前同一位置的文字比
         kept = p.text == before[s.id].text and p.outcome != "Translated"
         text, status = s.source, "untranslated"
-        if want is not None and p.text == want:
+        if want is not None and p.text == upstream.shorten_leaders(want):
             text, status = want, "translated"
         elif kept and want == s.source:
             status = "translated"

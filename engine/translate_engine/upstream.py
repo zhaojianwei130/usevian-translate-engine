@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 from collections import Counter, defaultdict
 from collections.abc import Sequence
@@ -56,6 +57,17 @@ def _drop_font(name: str, instead: str) -> None:
 
 # 没有找到 MaruBuri 的官方许可全文（引擎验证报告 E6）
 _drop_font("MaruBuri-Regular.ttf", "SourceHanSerifKR-Regular.ttf")
+
+
+# 上游把译文里 20 个以上连着的点和空格压成一个点。目录的点线会因此消失，读回来也对不上译文
+_LEADER = re.compile(r"[. 。…，]{20,}")
+
+
+def shorten_leaders(text: str) -> str:
+    """把长点线缩到上游不会再动的长度。原来的长度是按原文排的，照抄会挤小译文。"""
+    if not _LEADER.search(text):
+        return text
+    return _LEADER.sub(lambda m: " ...... " if m.group().strip() else " ", text).strip()
 
 
 class _Collector(BaseTranslator):
@@ -130,18 +142,26 @@ class _Lookup(_Collector):
         self.unknown += n
         return sources
 
-    def _take(self, part: list[tuple[str, str]]) -> list[str]:
+    def _take(self, part: list[tuple[str, str]]) -> list[str | None]:
         self.used.update(i for i, _ in part)
         for i, s in part:
             self.given[s.strip()].append(i)
-        return [self.translations.get(i, s) for i, s in part]
+        return [self._answer(i, s) for i, s in part]
+
+    def _answer(self, i: str, source: str) -> str | None:
+        text = self.translations.get(i, source)
+        if text != source:
+            return shorten_leaders(text)
+        # 原样返回带长点线的原文，上游会当成译文收下并压掉点线；不答复，它单独再问时才认出没有变化
+        return None if _LEADER.search(source) else source
 
     def single(self, source):
         ids = self.given.get(source.strip())
         if not ids:
             self.unknown += 1
             return source
-        return self.translations.get(ids.pop(0), source)
+        text = self.translations.get(ids.pop(0), source)
+        return source if text == source else shorten_leaders(text)
 
 
 class RawParagraph:

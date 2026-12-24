@@ -108,6 +108,36 @@ def test_没给译文的保留原文_占位符不符的退回原文(parsed, tmp_
         assert [SAME in p.get_text() for p in d] == [False, True, True]
 
 
+def test_目录的长点线_译了的放得回去_没译的一个点不少(tmp_path):
+    from conftest import add_text
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    titles = ["Summary of the inspection", "Pump maintenance", "Valve replacement"]
+    for n, title in enumerate(titles):
+        add_text(page, 90 + n * 60, title + " ." * 35 + f" {n + 1}")
+    doc.save(tmp_path / "toc.pdf")
+    parsed = tmp_path / "toc.pdf", load(
+        run_job(tmp_path, tmp_path / "toc.pdf", "extract", PARSE)[1] / "segments.json"
+    )
+    segments = [s for s in parsed[1]["segments"] if not s["skip"]]
+    assert len(segments) == 3
+    assert all(" ." * 30 in s["source"] for s in segments)
+    # 译文照抄点线，模型多半这样译；最后一条不给译文
+    items = {
+        s["id"]: f"第{n}条目录" + " ." * 35 + f" {n + 1}" for n, s in enumerate(segments[:2])
+    }
+    out, layout = refill(parsed, tmp_path, items)
+    status = {i["id"]: i["status"] for i in layout["items"]}
+    assert [status[s["id"]] for s in segments] == ["translated", "translated", "untranslated"]
+    placed = {i["id"]: i["placed_sha256"] for i in layout["items"]}
+    assert all(placed[i] == contract.sha256(t) for i, t in items.items())
+    with pymupdf.open(out / "mono.pdf") as d:
+        text = flat(d[0])
+    assert "第0条目录......1" in text
+    assert "Valvereplacement" + "." * 35 + "3" in text
+
+
 def test_清单与文件对不上时整个失败(parsed, tmp_path):
     data = parsed[1]
     changed = [

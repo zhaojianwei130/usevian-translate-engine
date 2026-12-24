@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 
 from translate_engine.extract import read_chunk
-from translate_engine.upstream import _Lookup, match_tracked
+from translate_engine.upstream import _Lookup, match_tracked, shorten_leaders
 
 
 def pages(*texts):
@@ -76,3 +76,20 @@ def test_查译文时可以跳过上游单独来问的段():
     assert lookup.unknown == 0
     assert lookup.batch(["b", "a"]) == ["b", "a"]
     assert lookup.unknown == 2
+
+
+def test_长点线缩短_短的和正文里的点不动():
+    dots = " ." * 15
+    assert shorten_leaders(f"摘要{dots} 1 引言{dots} 2") == "摘要 ...... 1 引言 ...... 2"
+    assert shorten_leaders("附录" + "." * 40) == "附录 ......"
+    assert shorten_leaders("甲" + " " * 30 + "乙") == "甲 乙"
+    for kept in ("等等…… 完", "甲 ...... 乙", " 前后空格 "):
+        assert shorten_leaders(kept) == kept
+
+
+def test_没有译文的点线段不答复_单独来问再给原文():
+    source = "Summary" + " ." * 15 + " 1"
+    lookup = _Lookup("en", "zh-CN", [[("1", source), ("2", source + "0")]], {"2": source})
+    assert lookup.batch([source, source + "0"]) == [None, "Summary ...... 1"]
+    assert lookup.single(source) == source
+    assert lookup.unknown == 0
