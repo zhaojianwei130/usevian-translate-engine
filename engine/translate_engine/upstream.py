@@ -23,6 +23,7 @@ from babeldoc.format.pdf.translation_config import (
 )
 from babeldoc.translator.translator import BaseTranslator, set_translate_rate_limiter
 
+from .edges import whole_words
 from .model import Box, EngineError
 
 set_translate_rate_limiter(100_000)
@@ -41,6 +42,16 @@ _KIND = {
     "fallback_line": "loose_line",
 }
 _REGION = {"table": "table", "figure": "figure", "isolate_formula": "formula"}
+# 装文字的版面类别，框边切到单词时可以扩
+_TEXT = {
+    "title",
+    "plain text",
+    "abandon",
+    "figure_caption",
+    "table_caption",
+    "table_footnote",
+    "formula_caption",
+}
 
 
 def _drop_font(name: str, instead: str) -> None:
@@ -247,13 +258,33 @@ class RunResult:
         }
 
 
+def _snap(page, result) -> None:
+    """识别框和文字坐标都以页面左上角为原点。转过的页两者方向不同，不动。"""
+    if page.rotation:
+        return
+    boxes = [tuple(float(v) for v in b.xyxy) for b in result.boxes]
+    text = [result.names[int(b.cls)] in _TEXT for b in result.boxes]
+    words = [w[:4] for w in page.get_text("words")]
+    for box, edges in zip(result.boxes, whole_words(boxes, text, words), strict=True):
+        box.xyxy[0], box.xyxy[2] = edges[0], edges[2]
+
+
 _model = None
 
 
 def layout_model():
+    """版面模型。交出识别结果之前先把切在单词中间的框边补齐。"""
     global _model
     if _model is None:
         _model = DocLayoutModel.load_onnx()
+        detect = _model.handle_document
+
+        def handle_document(pages, mupdf_doc, *rest):
+            for page, result in detect(pages, mupdf_doc, *rest):
+                _snap(mupdf_doc[page.page_number], result)
+                yield page, result
+
+        _model.handle_document = handle_document
     return _model
 
 
