@@ -1,4 +1,4 @@
-"""上游补丁（patches/）修的七处。没装打过补丁的 BabelDOC 时整个文件跳过，不冒充通过。"""
+"""上游补丁（patches/）修的八处。没装打过补丁的 BabelDOC 时整个文件跳过，不冒充通过。"""
 
 import re
 from importlib.metadata import version
@@ -215,3 +215,39 @@ def test_扫描件里认出来的符号当文字_不当公式原样保留(tmp_pa
     assert not [s for s in sources if re.search(r"\{v\d+\}", s)]
     assert {"ρ", "=", "ζ"} <= set("".join(sources))
     assert [s for s in sources if s.startswith("•")] == texts[3:]
+
+
+def test_译文字体跟随原文_无衬线的排成黑体_衬线的仍是宋体(tmp_path):
+    # 上游只认得带 OS/2 表的无衬线字体，Helvetica 这类 Type 1 字体一律当衬线，译文就成了宋体
+    fonts = {
+        "helv": ("The pump must be inspected before every start.", "Sans"),
+        "hebo": ("Close the inlet valve when the shift is over.", "Sans"),
+        "sans": ("The operator records the pressure in the log book.", "Sans"),
+        "tiro": ("The laboratory keeps the worn rings for one year.", "Serif"),
+        "roman": ("The spare parts are stored in a dry and clean room.", "Serif"),
+    }
+    doc = pymupdf.open()
+    page = doc.new_page()
+    # 嵌进文件的字体走另一条路，与不嵌入的标准字体分开试
+    page.insert_font(fontname="sans", fontbuffer=pymupdf.Font("helv").buffer)
+    page.insert_font(fontname="roman", fontbuffer=pymupdf.Font("tiro").buffer)
+    for i, (font, (text, _)) in enumerate(fonts.items()):
+        page.insert_text((72, 100 + 60 * i), text, fontsize=11, fontname=font)
+    doc.save(tmp_path / "fonts.pdf")
+    _, out = run_job(tmp_path, tmp_path / "fonts.pdf", "extract")
+    segments = load(out / "segments.json")
+    ids = {s["source"]: s["id"] for s in segments["segments"]}
+    names = dict(zip(fonts, "甲乙丙丁戊", strict=True))
+    items = {ids[text]: f"译文{names[font]}" for font, (text, _) in fonts.items()}
+    _, out = run_job(tmp_path, tmp_path / "fonts.pdf", "render", None, segments, items)
+    with pymupdf.open(out / "mono.pdf") as d:
+        spans = [
+            s
+            for b in d[0].get_text("dict")["blocks"]
+            for line in b.get("lines", [])
+            for s in line["spans"]
+        ]
+    used = {f: next(s["font"] for s in spans if names[f] in s["text"]) for f in fonts}
+    assert {f: "Serif" if "Serif" in n else "Sans" for f, n in used.items()} == {
+        f: kind for f, (_, kind) in fonts.items()
+    }, used

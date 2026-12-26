@@ -1,15 +1,123 @@
 diff --git a/pyproject.toml b/pyproject.toml
-index b6e1877..5e9e655 100644
+index b6e1877..906b6ba 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -1,6 +1,6 @@
  [project]
  name = "BabelDOC"
 -version = "0.8.2"
-+version = "0.8.2+usevian.2"
++version = "0.8.2+usevian.3"
  description = "Yet Another Document Translator"
  license = "AGPL-3.0"
  readme = "README.md"
+diff --git a/rust/parser_core/src/fonts.rs b/rust/parser_core/src/fonts.rs
+index 5259373..178bbdb 100644
+--- a/rust/parser_core/src/fonts.rs
++++ b/rust/parser_core/src/fonts.rs
+@@ -1,3 +1,4 @@
++// Modified by Usevian on 2026-12-26 (sans-serif source fonts are recognised as such). Changes are marked `usevian:`.
+ //! PDF font construction and metrics for the Rust parser.
+ //!
+ //! The public shape deliberately exposes both decoded PDF codes and the
+@@ -944,6 +945,18 @@ impl FontBackend {
+             });
+             out.monospace = Some(false);
+         }
++        // usevian: every font without a usable OS/2 table is reported as serif, Helvetica included, so the
++        // translation was set in a serif face. Only ever cleared here, never set.
++        if let Some(style) = &mut out.style
++            && style.serif
++            && is_sans_source(
++                &font_name,
++                &subtype,
++                integer(doc, descriptor.get(b"Flags").ok(), 0)?,
++            )
++        {
++            style.serif = false;
++        }
+         if subtype == "Type3" {
+             out.type3_metrics = crate::type3::metrics(doc, spec);
+             out.projection_bboxes = optional(crate::type3::boxes_with_resources(
+@@ -2833,6 +2846,38 @@ fn num(doc: &Document, o: Option<&Object>, default: f64) -> Result<f64, FontErro
+     let Some(o) = o else { return Ok(default) };
+     number(&resolve(doc, o)?).or(Ok(default))
+ }
++/// usevian: whether a source font is sans-serif, judged by its name first and its descriptor second.
++///
++/// The descriptor alone is not enough: TeX marks every font as symbolic and leaves the serif bit out, and
++/// several producers write the same flags for all TrueType fonts. So it only counts for a Type 1 font that
++/// declares itself nonsymbolic.
++fn is_sans_source(font_name: &str, subtype: &str, flags: i64) -> bool {
++    #[rustfmt::skip]
++    const SANS: [&str; 26] = [
++        "sans", "helvetica", "arial", "gothic", "grotes", "calibri", "verdana", "tahoma", "univers",
++        "frutiger", "futura", "myriad", "roboto", "segoe", "avenir", "gillsans", "trebuchet", "lato-",
++        "cmss", "sfss", "heiti", "simhei", "yahei", "pingfang", "dengxian", "franklin",
++    ];
++    #[rustfmt::skip]
++    const SERIF: [&str; 18] = [
++        "serif", "times", "roman", "nimbusrom", "georgia", "garamond", "minion", "palatino", "cambria",
++        "bookman", "schoolbook", "baskerville", "caslon", "bodoni", "courier", "song", "mincho", "ming",
++    ];
++    let lower = font_name.to_ascii_lowercase().replace(' ', "");
++    let base = match lower.split_once('+') {
++        Some((tag, rest)) if tag.len() == 6 => rest,
++        _ => lower.as_str(),
++    };
++    // Sans names come first: the "Roman" in "HelveticaNeue-Roman" is a weight.
++    if SANS.iter().any(|word| base.contains(word)) {
++        return true;
++    }
++    if SERIF.iter().any(|word| base.contains(word)) {
++        return false;
++    }
++    let nonsymbolic = flags & 32 != 0 && flags & 4 == 0;
++    matches!(subtype, "Type1" | "MMType1") && nonsymbolic && flags & 2 == 0
++}
+ fn integer(doc: &Document, o: Option<&Object>, default: i64) -> Result<i64, FontError> {
+     Ok(match o.and_then(|o| resolve(doc, o).ok()) {
+         Some(Object::Integer(n)) => n,
+@@ -2863,3 +2908,40 @@ fn bbox(doc: &Document, o: Option<&Object>) -> [f64; 4] {
+     }
+     [0, 1, 2, 3].map(|i| number(&vals[i]).unwrap_or(0.0))
+ }
++
++#[cfg(test)]
++mod usevian_sans_source {
++    use super::is_sans_source;
++
++    // Names and flags as found in published PDFs.
++    #[test]
++    fn sans_fonts_are_recognised() {
++        for (name, subtype, flags) in [
++            ("YMIQSM+HelveticaNeueLTStd-Roman", "Type1", 32),
++            ("Helvetica", "Type1", 0),
++            ("EBZUCI+HelveticaWorld-Bold", "CIDFontType2", 4),
++            ("NPZDHN+ITCFranklinGothicStd-Med", "Type1", 32),
++            ("EXDHJF+SourceSansPro-Bold", "TrueType", 32),
++            ("ABCDEF+CMSS10", "Type1", 4),
++            ("ABCDEF+HouseFace", "Type1", 32),
++        ] {
++            assert!(is_sans_source(name, subtype, flags), "{name}");
++        }
++    }
++
++    #[test]
++    fn everything_else_keeps_the_upstream_answer() {
++        for (name, subtype, flags) in [
++            ("PVSOKV+NimbusRomNo9L-Regu", "Type1", 4),
++            ("CPAQHJ+SourceSerifPro-Regular", "CIDFontType2", 4),
++            ("BCYXQN+CMR10", "Type1", 4),
++            ("TimesNewRomanPSMT", "Type1", 32),
++            ("Times-Roman", "Type1", 0),
++            ("ABCDEF+HouseFace", "Type1", 34),
++            ("ABCDEF+HouseFace", "TrueType", 32),
++            ("unknown", "Type1", 0),
++        ] {
++            assert!(!is_sans_source(name, subtype, flags), "{name}");
++        }
++    }
++}
 diff --git a/rust/pipeline_stages/src/stages/paragraph_finder.rs b/rust/pipeline_stages/src/stages/paragraph_finder.rs
 index 94771d5..afeb36b 100644
 --- a/rust/pipeline_stages/src/stages/paragraph_finder.rs
