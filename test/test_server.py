@@ -92,11 +92,13 @@ def test_没人查询也到点停止作业(call, tmp_path):
     # 宿主卡在发结果回调时不会来查询，作业进程不能因此一直跑下去
     call("PUT", "/jobs/a/input/pdf", b"abc")
     call("POST", "/jobs/a", {"sleep": 60, "timeout_ms": 200})
+    # 不能用 GET 查：那会顺带检查时限。直接等结果文件；定时器先杀进程再写，进程停了文件未必已在
+    path = tmp_path / "work" / "a" / "result.json"
     end = time.time() + 10
-    while call.jobs.busy() and time.time() < end:
+    while not path.exists() and time.time() < end:
         time.sleep(0.05)
     assert not call.jobs.busy()
-    result = json.loads((tmp_path / "work" / "a" / "result.json").read_text("utf-8"))
+    result = json.loads(path.read_text("utf-8"))
     assert (result["code"], result["retryable"]) == ("timeout", True)
 
 
