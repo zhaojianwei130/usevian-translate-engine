@@ -102,12 +102,17 @@ def _opaque_end(data: bytes, at: int) -> int:
     if start is None:
         return len(data)
     size = _image_bytes(data[at + 2 : start.start()])
-    end = (
-        _IMAGE_END.match(data, start.end() + size)
-        if size is not None
-        else _IMAGE_GUESS.search(data, start.end())
-    )
-    return len(data) if end is None else end.end()
+    if size is None:
+        end = _IMAGE_GUESS.search(data, start.end())
+        return len(data) if end is None else end.end()
+    # ID 后面按规定是一个空白，有的软件写成 CRLF 两个字节：两种都试，后面接得上 EI 的才对
+    begins = [start.end()]
+    if data[start.end() - 1 : start.end() + 1] == b"\r\n":
+        begins.append(start.end() + 1)
+    for begin in begins:
+        if end := _IMAGE_END.match(data, begin + size):
+            return end.end()
+    return len(data)
 
 
 def _code(data: bytes) -> list[tuple[bytes, bool]]:

@@ -133,6 +133,13 @@ def test_内联图片的起止标记紧挨着名字也认得():
     assert not out.endswith(SLANTED)
 
 
+def test_内联图片的_ID_后面是_CRLF_也算对长度():
+    image = b"BI /W 1 /H 1 /BPC 8 /CS /G ID\r\nx EI\n"
+    [out] = level._level([image + SLANTED], 0.0, [])
+    assert out.startswith(image)
+    assert not out.endswith(SLANTED)
+
+
 def test_压缩过的内联图片找第一个_EI_结束():
     # 压缩过的数据长度要解码才知道，只能像阅读器那样找 EI
     image = b"BI /W 24 /H 1 /BPC 8 /CS /G /F /AHx ID 28 45 49 20 31 20 30 2E 30 32> EI\n"
