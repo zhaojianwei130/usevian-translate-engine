@@ -71,8 +71,11 @@ class _ImageClips(mupdf.FzDevice2):
     def __init__(self):
         super().__init__()
         self.clips = []
-        # 每层记录矩形裁剪是否仍可用，以及只对当前图片有效的蒙版指针。
-        self.stack = [(True, None)]
+        # 轴对齐裁剪由设备的 scissor 处理。另存每层斜矩形和图片蒙版，None 表示裁剪形状未知。
+        self.stack = [((), None)]
+        self.groups = [True]
+        self.use_virtual_begin_group()
+        self.use_virtual_end_group()
         self.use_virtual_fill_image()
         self.use_virtual_clip_path()
         self.use_virtual_clip_stroke_path()
@@ -82,17 +85,33 @@ class _ImageClips(mupdf.FzDevice2):
         self.use_virtual_end_mask()
         self.use_virtual_pop_clip()
 
+    def begin_group(self, ctx, area, colorspace, isolated, knockout, blendmode, alpha):
+        # 组内图片自身不透明，也可能通过外层组与下方文字混合。
+        self.groups.append(self.groups[-1] and blendmode == mupdf.FZ_BLEND_NORMAL and alpha == 1)
+
+    def end_group(self, ctx):
+        self.groups.pop()
+
     def clip_path(self, ctx, path, even_odd, ctm, scissor):
-        valid, mask = self.stack[-1]
-        self.stack.append((valid and mupdf.ll_fz_path_is_rect(path, ctm), mask))
+        checks, mask = self.stack[-1]
+        if checks is not None and not mupdf.ll_fz_path_is_rect(path, ctm):
+            # 旋转或斜切让矩形不再轴对齐。先在路径坐标中验证矩形，再把字符中心变换回去。
+            bounds = mupdf.fz_rect()
+            inverse = pymupdf.Matrix(ctm.a, ctm.b, ctm.c, ctm.d, ctm.e, ctm.f)
+            if mupdf.ll_fz_path_is_rect_with_bounds(path, mupdf.fz_identity, bounds) and not inverse.invert():
+                rect = pymupdf.Rect(bounds.x0, bounds.y0, bounds.x1, bounds.y1)
+                checks = (*checks, (inverse, rect))
+            else:
+                checks = None
+        self.stack.append((checks, mask))
 
     def clip_image_mask(self, ctx, image, ctm, scissor):
         # 整页扫描图常自带软蒙版。只放行紧接着使用同一蒙版的图片，外层复杂裁剪仍然有效。
-        valid, mask = self.stack[-1]
-        self.stack.append((valid and mask is None, image.this))
+        checks, mask = self.stack[-1]
+        self.stack.append((checks if mask is None else None, image.this))
 
     def _unknown(self, *args):
-        self.stack.append((False, None))
+        self.stack.append((None, None))
 
     clip_stroke_path = clip_text = clip_stroke_text = end_mask = _unknown
 
@@ -101,19 +120,20 @@ class _ImageClips(mupdf.FzDevice2):
             self.stack.pop()
 
     def fill_image(self, ctx, image, ctm, alpha, params):
-        valid, mask = self.stack[-1]
-        if not valid or alpha < 1 or (mask is not None and (not image.mask or image.mask.this != mask)):
-            self.clips.append(pymupdf.Rect())
+        checks, mask = self.stack[-1]
+        if (checks is None or not self.groups[-1] or alpha < 1
+                or (mask is not None and (not image.mask or image.mask.this != mask))):
+            self.clips.append(None)
             return
         r = self.fz_device_current_scissor()
-        self.clips.append(pymupdf.Rect(r.x0, r.y0, r.x1, r.y1))
+        self.clips.append((pymupdf.Rect(r.x0, r.y0, r.x1, r.y1), checks))
 
 
 def _image_covers(page, images, big):
     info = page.get_image_info()
     # 缺少图片信息时无法确认小图是否透明，只保留整页扫描图的判断。
     if len(info) != len(images) or any("bbox" not in item for item in info):
-        return [(n, *box, None) for (n, box), large in zip(images, big) if large]
+        return [(n, *box, ()) for (n, box), large in zip(images, big) if large]
 
     # get_bboxlog 没有裁剪信息。让 MuPDF 用同一绘制顺序走一遍，不解码图片像素。
     # 直接按取字坐标绘制，让裁剪框和图片外框使用同一坐标系。
@@ -127,19 +147,19 @@ def _image_covers(page, images, big):
         return []
     covers = []
     for (n, box), large, item, clip in zip(images, big, info, device.clips, strict=True):
-        if not large and item.get("has-mask", False):
+        if clip is None or (not large and item.get("has-mask", False)):
             continue
-        visible = pymupdf.Rect(box) & clip
+        scissor, checks = clip
+        visible = pymupdf.Rect(box) & scissor
         if visible.is_empty:
             continue
         # 旋转或斜切后的外接框含有空白角，把字符中心还原到图片的单位正方形再判断。
-        inverse = None
         matrix = pymupdf.Matrix(item["transform"])
         if not matrix.is_rectilinear:
             if matrix.invert():
                 continue
-            inverse = matrix
-        covers.append((n, *visible, inverse))
+            checks = (*checks, (matrix, pymupdf.Rect(0, 0, 1, 1)))
+        covers.append((n, *visible, checks))
     return covers
 
 
@@ -169,8 +189,8 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
         # 先按整段文字的外框排除无交集的小图，避免每个字符重复遍历所有图片。
         left, top, right, bottom = span["bbox"]
         later = [
-            (a, b, c, d, inverse)
-            for n, a, b, c, d, inverse in reversed(covers)
+            (a, b, c, d, checks)
+            for n, a, b, c, d, checks in reversed(covers)
             if n > span["seqno"] and a < right and b < bottom and c > left and d > top
         ]
         for c in span["chars"]:
@@ -183,8 +203,8 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
                 continue
             if any(
                 a <= x < b and c0 <= y < d
-                and (inverse is None or pymupdf.Point(x, y) * inverse in pymupdf.Rect(0, 0, 1, 1))
-                for a, c0, b, d, inverse in later
+                and (not checks or all(pymupdf.Point(x, y) * inv in rect for inv, rect in checks))
+                for a, c0, b, d, checks in later
             ):
                 continue
             visible += 1

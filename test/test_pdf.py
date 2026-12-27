@@ -409,3 +409,59 @@ def test_斜图只在真正绘制的区域遮挡正文(tmp_path, matrix, hidden)
         assert (before != page.get_pixmap().samples) == hidden
         doc.save(path)
     assert probe(path)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("clip,hidden", [
+    (b"1 .02 -.02 1 0 0 cm 0 0 400 300 re W n", True),
+    # 窄斜条的外接框包含正文，但斜条本身在正文下方。恢复坐标后整页图仍受斜条裁剪。
+    (b"1 1 -1 1 0 0 cm 0 0 260 10 re W n .5 -.5 .5 .5 0 0 cm", False),
+])
+def test_旋转后的矩形裁剪按实际区域判断遮挡(tmp_path, clip, hidden):
+    path = tmp_path / "clip-rotated.pdf"
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 3, False)
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_text((50, 60), LINE, fontsize=9)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        doc.update_stream(ref, b"q " + clip + doc.xref_stream(ref) + b" Q")
+        doc.save(path)
+    with pymupdf.open(path) as doc:
+        assert (min(doc[0].get_pixmap().samples) == 255) == hidden
+    assert probe(path)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("state,form,hidden", [
+    ("/BM /Multiply", False, False),
+    ("/ca 0.5", True, False),
+    ("/BM /Normal", True, True),
+])
+def test_小图遮挡要看混合模式和外层透明组(tmp_path, state, form, hidden):
+    path = tmp_path / "group.pdf"
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 3, False)
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((50, 100), LINE)
+        before = page.get_pixmap().samples
+        page.insert_image((20, 70, 380, 130), pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        contents = doc.xref_stream(ref)
+        resources = int(doc.xref_get_key(page.xref, "Resources")[1].split()[0])
+        doc.xref_set_key(resources, "ExtGState", f"<< /Overlay << {state} >> >>")
+        if form:
+            # 只有外层透明组带透明度，组内白图本身完全不透明。
+            group = doc.get_new_xref()
+            doc.update_object(group, "<< /Type /XObject /Subtype /Form /BBox [0 0 400 300] "
+                              "/Group << /S /Transparency /I true >> >>")
+            doc.update_stream(group, contents)
+            doc.xref_set_key(resources, "XObject/Group", f"{group} 0 R")
+            contents = b"/Group Do"
+        doc.update_stream(ref, b"q /Overlay gs " + contents + b" Q")
+        doc.save(path)
+    with pymupdf.open(path) as doc:
+        after = doc[0].get_pixmap().samples
+        assert (min(after) == 255) == hidden
+        if state == "/BM /Multiply":
+            assert after == before
+    assert probe(path)["layered_pages"] == int(hidden)
