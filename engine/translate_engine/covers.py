@@ -46,11 +46,20 @@ def _middle(box: pymupdf.Rect) -> pymupdf.Point:
 
 
 def _rows(boxes: list[pymupdf.Rect]) -> list[pymupdf.Rect]:
-    """逐字排的译文每个字都是单独一行，同一行的合成一块。"""
+    """逐字排的译文每个字都是单独一行，同一行的合成一块。
+
+    隔得远的不合：同一行左右两段字中间可能是印章、签名或表格线，合成一块会把它们盖掉。
+    字与字之间的空隙不会超过一个字高。
+    """
     rows: list[pymupdf.Rect] = []
     for r in sorted(boxes, key=lambda r: (-r.y1, r.x0)):
         last = rows[-1] if rows else None
-        if last and abs(last.y0 - r.y0) < 1 and abs(last.y1 - r.y1) < 1:
+        if (
+            last
+            and abs(last.y0 - r.y0) < 1
+            and abs(last.y1 - r.y1) < 1
+            and r.x0 - last.x1 <= max(last.height, r.height)
+        ):
             rows[-1] = last | r
         else:
             rows.append(r)
