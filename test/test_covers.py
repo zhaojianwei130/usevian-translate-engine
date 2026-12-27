@@ -78,6 +78,9 @@ def test_里面没有原文的色块不动(scan, source):
 def test_同一行隔得远的两段字不合成一块_中间的印章留着():
     left, right = pymupdf.Rect(20, 100, 60, 112), pymupdf.Rect(140, 100, 180, 112)
     assert _rows([left, right]) == [left, right]
+    # 右边那段稍高一点会先排到前面，左右颠倒了也不能合
+    higher = pymupdf.Rect(140, 100.25, 180, 112.25)
+    assert _rows([left, higher]) == [higher, left]
     # 逐字排的相邻字照样合成一行
     a, b = pymupdf.Rect(20, 100, 32, 112), pymupdf.Rect(33, 100, 45, 112)
     assert _rows([a, b]) == [a | b]

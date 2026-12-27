@@ -58,7 +58,8 @@ def _rows(boxes: list[pymupdf.Rect]) -> list[pymupdf.Rect]:
             last
             and abs(last.y0 - r.y0) < 1
             and abs(last.y1 - r.y1) < 1
-            and r.x0 - last.x1 <= max(last.height, r.height)
+            # 按上下排序，左右谁先谁后不定，两个方向的空隙都要算
+            and max(r.x0 - last.x1, last.x0 - r.x1) <= max(last.height, r.height)
         ):
             rows[-1] = last | r
         else:

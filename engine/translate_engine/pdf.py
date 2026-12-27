@@ -71,10 +71,14 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
     if not covers:
         return False
 
+    # 字的坐标以裁剪框左上角为原点，不随旋转属性转动
+    shown = page.rect * page.derotation_matrix
+
     def hidden(seqno: int, bbox) -> bool:
         r = pymupdf.Rect(bbox)
         middle = (r.tl + r.br) / 2
-        return any(n > seqno and middle in box for n, box in covers)
+        # 裁剪框外的字本来就看不见
+        return middle not in shown or any(n > seqno and middle in box for n, box in covers)
 
     visible = sum(
         not chr(c[0]).isspace() and not hidden(span["seqno"], c[3])

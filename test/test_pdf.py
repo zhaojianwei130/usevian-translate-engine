@@ -109,6 +109,19 @@ def test_图在另一半_先写的字没被盖住_是普通页(make_pdf, tmp_pat
     assert r["layered_pages"] == 1
 
 
+def test_裁剪框外的字不算看得见(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "cropped.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page(width=1200, height=792)
+        page.insert_text((50, 100), LINE)  # 裁掉的左半边
+        page.insert_text((650, 100), LINE)  # 留下的右半边，随后被图盖住
+        page.insert_image(pymupdf.Rect(600, 0, 1200, 792), pixmap=pix, overlay=True)
+        page.set_cropbox(pymupdf.Rect(600, 0, 1200, 792))
+        d.save(out)
+    assert probe(out)["layered_pages"] == 1
+
+
 @pytest.mark.parametrize(
     ("creator", "producer", "want"),
     [
