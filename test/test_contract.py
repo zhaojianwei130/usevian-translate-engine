@@ -110,3 +110,18 @@ def test_只有转正过的页带角度():
     data = contract.segments_json("a" * 64, [], [], [(1, 2)], boxes, {2: -1.234})
     contract.check("segments", data)
     assert [p.get("skew") for p in data["pages"]] == [None, -1.23]
+
+
+@pytest.mark.parametrize(
+    "indexes", [[0, 0], [1, 0], [0, 2]], ids=["重号", "倒序", "缺号"]
+)
+def test_块号必须按次序从_0_起(indexes):
+    # 页范围都对，只有块号错：块号是契约的一部分，不能丢掉不看
+    base = load("rules.json")["base"]
+    data = copy.deepcopy(base["segments"])
+    for c, i in zip(data["chunks"], indexes, strict=True):
+        c["index"] = i
+    digest = contract.extraction_digest(base["job"]["input"]["sha256"], base["job"]["parse"])
+    contract.read_segments(base["segments"], digest)
+    with pytest.raises(EngineError, match="invalid_job"):
+        contract.read_segments(data, digest)
