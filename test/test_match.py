@@ -93,3 +93,26 @@ def test_没有译文的点线段不答复_单独来问再给原文():
     assert lookup.batch([source, source + "0"]) == [None, "Summary ...... 1"]
     assert lookup.single(source) == source
     assert lookup.unknown == 0
+
+
+SAME = "Check the seal ring every week and replace it when it is worn."
+
+
+def test_同文两段只有后一段被拒收_单独来问时还给后一段的译文():
+    # 后一段的译文长得多，上游按长度拒收它、单独再问；前一段已经收下了，不能把它的译文交出去
+    short, long = "每周检查密封圈，磨损了就更换。", "每周检查密封圈，磨损了就更换。" * 6
+    lookup = _Lookup("en", "zh-CN", [[("1", SAME), ("2", SAME)]], {"1": short, "2": long})
+    assert lookup.batch([SAME, SAME]) == [short, long]
+    assert lookup.single(SAME) == long
+    assert lookup.unknown == 0
+
+
+def test_同文在不同页_前一页收下_后一页被拒收():
+    short, same = "每周检查密封圈，磨损了就更换。", SAME
+    groups = [[("p1-1", SAME)], [("p2-1", SAME)]]
+    lookup = _Lookup("en", "zh-CN", groups, {"p1-1": short, "p2-1": same})
+    assert lookup.batch([SAME]) == [short]
+    # 后一页保留原文：上游当成没译、单独再问，答复原文
+    assert lookup.batch([SAME]) == [SAME]
+    assert lookup.single(SAME) == SAME
+    assert lookup.unknown == 0

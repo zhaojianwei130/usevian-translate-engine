@@ -131,8 +131,8 @@ class _Lookup(_Collector):
         self.groups = groups
         self.translations = translations
         self.used: set[str] = set()
-        # 上游拒收一条译文后会单独再问一次，只给原文。记下交过的段，重试时还给同一条译文。
-        self.given: dict[str, list[str]] = defaultdict(list)
+        # 上游拒收一条译文后会单独再问一次，只给原文。记下交过的段和答复，重试时还给同一条译文。
+        self.given: dict[str, list[tuple[str, str, str | None]]] = defaultdict(list)
         self.unknown = 0
 
     def batch(self, sources):
@@ -155,9 +155,10 @@ class _Lookup(_Collector):
 
     def _take(self, part: list[tuple[str, str]]) -> list[str | None]:
         self.used.update(i for i, _ in part)
-        for i, s in part:
-            self.given[s.strip()].append(i)
-        return [self._answer(i, s) for i, s in part]
+        answers = [self._answer(i, s) for i, s in part]
+        for (i, s), answer in zip(part, answers, strict=True):
+            self.given[s.strip()].append((i, s, answer))
+        return answers
 
     def _answer(self, i: str, source: str) -> str | None:
         text = self.translations.get(i, source)
@@ -167,12 +168,64 @@ class _Lookup(_Collector):
         return None if _LEADER.search(source) else source
 
     def single(self, source):
-        ids = self.given.get(source.strip())
-        if not ids:
+        waiting = self.given.get(source.strip())
+        if not waiting:
             self.unknown += 1
             return source
-        text = self.translations.get(ids.pop(0), source)
+        pick = _retried(waiting)
+        waiting.remove(pick)
+        text = self.translations.get(pick[0], source)
         return source if text == source else shorten_leaders(text)
+
+
+def _retried(waiting: list[tuple[str, str, str | None]]) -> tuple[str, str, str | None]:
+    """原文相同的几段里，上游单独再问的是哪一段。
+
+    上游只给原文，不说是哪一段。已被收下的段也在 waiting 里，所以不能取最早交的：
+    同文不同译、只有后一段被拒收时，会把前一段的译文交出去。按上游的规则算出会被拒收的，取其中最早的。
+    都算不出来就取最早的那段，放错了 _place 会查出来，不会悄悄错位。
+    """
+    return next((w for w in waiting if _refused(w[1], w[2])), waiting[0])
+
+
+_tokens = None
+
+
+def _refused(source: str, answer: str | None) -> bool:
+    """上游会不会拒收这条答复、改为单独再问。照上游 interpret_response 的判断，它不受同文回退开关影响。"""
+    global _tokens
+    if answer is None:
+        return True
+    if _tokens is None:
+        import tiktoken  # 上游的依赖，编码表随资源一起打进镜像
+
+        _tokens = tiktoken.encoding_for_model("gpt-4o")
+    out, src = _collapse(answer), _collapse(source)
+    n_in, n_out = len(_tokens.encode_ordinary(src)), len(_tokens.encode_ordinary(out))
+    if src == out and n_in > 10:
+        return True
+    if n_in == 0 or not 0.3 < n_out / n_in < 3:
+        return True
+    return n_in > 20 and _distance(source, out) <= 4
+
+
+def _collapse(text: str) -> str:
+    """上游比较前把 20 个以上连着的点和空格换成一个点。"""
+    return _LEADER.sub(".", text)
+
+
+def _distance(a: str, b: str, limit: int = 4) -> int:
+    """按字符算的编辑距离，超过 limit 就返回 limit + 1。每行的最小值只增不减，差得多的几行就能停。"""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        prev, row[0] = row[0], i
+        for j, y in enumerate(b, 1):
+            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (x != y))
+        if min(row) > limit:
+            return limit + 1
+    return min(row[-1], limit + 1)
 
 
 class RawParagraph:
