@@ -20,13 +20,54 @@ PAGE_MIN = 0.3
 LIMIT = 5.0
 
 _NUMBER = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
-# 字符串要整个跳过，里面可能碰巧有这些指令的字母
 _STEP = re.compile(
-    rb"\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>|(?<![\w./])(?:(?P<stack>[qQ])(?!\w)|"
+    rb"(?<![\w./])(?:(?P<stack>[qQ])(?!\w)|"
     + rb"\s+".join([rb"(" + _NUMBER + rb")"] * 6)
     + rb"\s+(?P<name>cm|Tm)\b)",
     re.S,
 )
+# 指令之外的几种内容：字符串、十六进制串、注释、内联图片的数据。里面可能碰巧有像指令的字，要整段跳过
+# 「<<」「>>」是字典的括号，不是十六进制串
+_OPAQUE = re.compile(rb"\(|(?<!<)<(?!<)|%|(?:^|(?<=\s))ID\s")
+_PAREN = re.compile(rb"\\.|[()]", re.S)
+_LINE_END = re.compile(rb"[\r\n]")
+_IMAGE_END = re.compile(rb"\sEI(?![^\s])")
+
+
+def _opaque_end(data: bytes, at: int) -> int:
+    """从 at 开始的那段不是指令的内容在哪里结束。"""
+    kind = data[at : at + 1]
+    if kind == b"(":
+        # 字符串里成对的括号不用转义，可以套好几层，正则数不了层数
+        depth = 0
+        for m in _PAREN.finditer(data, at):
+            if m[0] == b"(":
+                depth += 1
+            elif m[0] == b")":
+                depth -= 1
+                if not depth:
+                    return m.end()
+        return len(data)
+    if kind == b"<":
+        end = data.find(b">", at)
+        return len(data) if end < 0 else end + 1
+    if kind == b"%":
+        m = _LINE_END.search(data, at)
+        return len(data) if m is None else m.start()
+    m = _IMAGE_END.search(data, at + 3)
+    return len(data) if m is None else m.start()
+
+
+def _code(data: bytes) -> list[tuple[bytes, bool]]:
+    """切成一段段，第二项是不是指令。"""
+    parts, at = [], 0
+    while (m := _OPAQUE.search(data, at)) is not None:
+        start = m.start()
+        end = _opaque_end(data, start)
+        parts += [(data[at:start], True), (data[start:end], False)]
+        at = end
+    parts.append((data[at:], True))
+    return parts
 
 
 def _lines(page: pymupdf.Page) -> list[tuple[float, int, pymupdf.Point, float]]:
@@ -91,7 +132,10 @@ def _level(streams: list[bytes], skew: float, lines) -> list[bytes]:
         flat = pymupdf.Matrix(width * cos, width * sin, -height * sin, height * cos, e, f)
         return b" ".join(b"%.8f" % v for v in flat * ~outer) + b" Tm"
 
-    return [_STEP.sub(fix, data) for data in streams]
+    return [
+        b"".join(_STEP.sub(fix, part) if code else part for part, code in _code(data))
+        for data in streams
+    ]
 
 
 def straighten(path: Path) -> dict[int, float]:

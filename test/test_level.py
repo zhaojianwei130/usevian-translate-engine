@@ -93,6 +93,30 @@ def test_字符串里像指令的字不动(tmp_path):
 
 
 @pytest.mark.parametrize(
+    "words",
+    [
+        "f(x) (see 1 0.02 0 1 5 5 Tm) and more",  # 套了一层括号，括号里像指令
+        "a ((b) c) 1 0.02 0 1 5 5 Tm d",  # 套了两层，像指令的字在外层
+    ],
+)
+def test_套了括号的字符串里像指令的字也不动(tmp_path, words):
+    # 成对的括号在 PDF 字符串里不用转义
+    f = _scan(tmp_path / "a.pdf", _line(ONE + " 50 150", words))
+    level.straighten(f)
+    with pymupdf.open(f) as d:
+        assert d[0].get_text().strip() == words
+        assert _angles(f) == [0]
+
+
+def test_注释和内联图片里像指令的字不动():
+    streams = [
+        b"% 1 0.02 0 1 5 5 Tm\n",
+        b"BI /W 1 /H 1 /CS /G /BPC 8 ID (1 0.02 0 1 5 5 Tm EI\n",
+    ]
+    assert level._level(streams, 0.0, []) == streams
+
+
+@pytest.mark.parametrize(
     "text,image",
     [
         (_line("1 0 0 1 50 150"), True),  # 本来就是平的
