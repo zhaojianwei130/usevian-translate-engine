@@ -185,6 +185,8 @@ def _retried(waiting: list[tuple[str, str, str | None]]) -> tuple[str, str, str 
     同文不同译、只有后一段被拒收时，会把前一段的译文交出去。按上游的规则算出会被拒收的，取其中最早的。
     都算不出来就取最早的那段，放错了 _place 会查出来，不会悄悄错位。
     """
+    if len({answer for _, _, answer in waiting}) == 1:
+        return waiting[0]  # 答复都一样，取哪段都对，不用算
     return next((w for w in waiting if _refused(w[1], w[2])), waiting[0])
 
 
@@ -215,17 +217,34 @@ def _collapse(text: str) -> str:
 
 
 def _distance(a: str, b: str, limit: int = 4) -> int:
-    """按字符算的编辑距离，超过 limit 就返回 limit + 1。每行的最小值只增不减，差得多的几行就能停。"""
+    """按字符算的编辑距离，超过 limit 就返回 limit + 1。
+
+    相同的头尾先去掉；只算对角线两侧 limit 格以内，长段也只要线性的时间。
+    """
+    big = limit + 1
+    n = 0
+    while n < min(len(a), len(b)) and a[n] == b[n]:
+        n += 1
+    a, b = a[n:], b[n:]
+    n = 0
+    while n < min(len(a), len(b)) and a[-1 - n] == b[-1 - n]:
+        n += 1
+    a, b = a[: len(a) - n], b[: len(b) - n]
     if abs(len(a) - len(b)) > limit:
-        return limit + 1
-    row = list(range(len(b) + 1))
-    for i, x in enumerate(a, 1):
-        prev, row[0] = row[0], i
-        for j, y in enumerate(b, 1):
-            prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (x != y))
-        if min(row) > limit:
-            return limit + 1
-    return min(row[-1], limit + 1)
+        return big
+    prev = {j: j for j in range(min(len(b), limit) + 1)}
+    for i in range(1, len(a) + 1):
+        cur = {0: i} if i <= limit else {}
+        for j in range(max(1, i - limit), min(len(b), i + limit) + 1):
+            cur[j] = min(
+                prev.get(j, big) + 1,
+                cur.get(j - 1, big) + 1,
+                prev.get(j - 1, big) + (a[i - 1] != b[j - 1]),
+            )
+        if min(cur.values(), default=big) > limit:
+            return big
+        prev = cur
+    return min(prev.get(len(b), big), big)
 
 
 class RawParagraph:

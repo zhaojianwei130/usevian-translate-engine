@@ -116,3 +116,21 @@ def test_同文在不同页_前一页收下_后一页被拒收():
     assert lookup.batch([SAME]) == [SAME]
     assert lookup.single(SAME) == SAME
     assert lookup.unknown == 0
+
+
+def test_编辑距离只算对角线附近_长段也很快():
+    from translate_engine.upstream import _distance
+
+    def naive(a, b):
+        row = list(range(len(b) + 1))
+        for i, x in enumerate(a, 1):
+            prev, row[0] = row[0], i
+            for j, y in enumerate(b, 1):
+                prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (x != y))
+        return min(row[-1], 5)
+
+    for a, b in [("", ""), ("abc", ""), ("kitten", "sitting"), ("abcdef", "badcfe"), ("甲乙", "乙甲丙")]:
+        assert _distance(a, b) == naive(a, b), (a, b)
+    long = "x" * 4000
+    assert _distance(long, long[:-1] + "y") == 1
+    assert _distance(long, "y" + long) == 1
