@@ -137,9 +137,17 @@ def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> numpy.ndarray:
 
     box 和取字一样不随旋转属性转动，渲染的裁剪框却是转过的。大框降低分辨率，像素数不超过 INK_PIXELS。
     """
-    clip = (box * ~derotation(page)).normalize()
-    dpi = min(INK_DPI, int(72 * (INK_PIXELS / max(abs(clip), 1)) ** 0.5))
-    pix = page.get_pixmap(clip=clip, dpi=max(dpi, 1), colorspace=pymupdf.csGRAY, alpha=False)
+    clip = (box * ~derotation(page)).normalize() & page.rect
+    # UserUnit 很大时连 1 DPI 也超预算。浮点缩放后再按实际像素边界检查，兼顾细长框和小数偏移。
+    scale = min(INK_DPI / 72, (INK_PIXELS / max(abs(clip), 1)) ** 0.5)
+    while True:
+        matrix = pymupdf.Matrix(scale, scale)
+        bounds = (clip * matrix).irect
+        pixels = bounds.width * bounds.height
+        if pixels <= INK_PIXELS:
+            break
+        scale *= 0.99 * (INK_PIXELS / pixels) ** 0.5
+    pix = page.get_pixmap(clip=clip, matrix=matrix, colorspace=pymupdf.csGRAY, alpha=False)
     gray = numpy.frombuffer(pix.samples, numpy.uint8).reshape(pix.height, pix.stride)[:, : pix.width]
     background = int(numpy.bincount(gray.ravel(), minlength=256).argmax())
     return numpy.abs(gray.astype(numpy.int16) - background) > INK_CONTRAST

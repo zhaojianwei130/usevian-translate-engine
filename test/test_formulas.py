@@ -116,3 +116,25 @@ def test_用户单位缩放后仍在正确位置核对公式(tmp_path, rotation,
     formula = [Region(1, "formula", BOX)]
     assert _formulas(source, source, 1, formula) == formula
     assert _formulas(source, gone, 1, formula) == []
+
+
+@pytest.mark.parametrize("offset", [0, 0.25])
+def test_低于一像素每英寸仍要在分配前限制公式像素数(monkeypatch, offset):
+    from translate_engine.render import INK_PIXELS, _ink
+
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=14400, height=14400)
+        doc.xref_set_key(page.xref, "UserUnit", "10")
+        page = doc.reload_page(page)
+        box = pymupdf.Rect(offset, offset, 144000, 144000)
+        original = page.get_pixmap
+
+        def bounded(**kwargs):
+            scale = kwargs.get("dpi", 72) / 72
+            matrix = kwargs.get("matrix", pymupdf.Matrix(scale, scale))
+            bounds = (kwargs["clip"] * matrix).irect
+            assert bounds.width * bounds.height <= INK_PIXELS
+            return original(**kwargs)
+
+        monkeypatch.setattr(page, "get_pixmap", bounded)
+        assert 0 < _ink(page, box).size <= INK_PIXELS
