@@ -1,9 +1,10 @@
 """把上游交来翻译的段对到页面位置。不加载版面模型。"""
 
+import time
 from types import SimpleNamespace
 
 from translate_engine.extract import read_chunk
-from translate_engine.upstream import _Lookup, match_tracked, shorten_leaders
+from translate_engine.upstream import _Lookup, match_tracked, plan_batches, shorten_leaders
 
 
 def pages(*texts):
@@ -172,3 +173,49 @@ def test_同样答复不分词且用尽后能接收新批次(monkeypatch):
     assert lookup.unknown == 0
     assert lookup.single(SAME) == SAME
     assert lookup.unknown == 1
+
+
+def _table(rows):
+    """一页密集的数字表：每行几个金额，中间夹着单独成段的逗号。"""
+    texts = [t for n in range(rows) for t in (f"${n % 4},", ",", ",", f"{n % 3}", ",")]
+    return [(str(i), t) for i, t in enumerate(texts)]
+
+
+def _batches(group, size=6):
+    return [group[i : i + size] for i in range(0, len(group), size)]
+
+
+def test_密集表格的批次不按次序来问_算出位置后各取各的译文():
+    # 三批是「丙甲」「乙丁」「甲乙」。先问「甲乙」时，跨着前两批也有一处「甲乙」
+    group = [(str(i), t) for i, t in enumerate("丙甲乙丁甲乙")]
+    asked = [group[4:6], group[0:2], group[2:4]]
+    answers = {i: f"译{i}" for i, _ in group}
+
+    first = _Lookup("en", "zh-CN", [group], answers)
+    for part in asked:
+        first.batch([s for _, s in part])
+    assert first.unknown == 2  # 只看眼前这一批会占错位置，这正是要重排的情形
+
+    second = _Lookup("en", "zh-CN", [group], answers, plan_batches([group], first.batches))
+    for part in asked:
+        assert second.batch([s for _, s in part]) == [answers[i] for i, _ in part]
+    assert second.unknown == 0
+
+
+def test_算位置时可以跨组_也可以跳过没人来问的段():
+    groups = [[("1", "甲"), ("2", "独"), ("3", "乙")], [("4", "甲"), ("5", "乙")]]
+    plan = plan_batches(groups, [["甲", "乙"], ["甲"], ["乙"]])
+    assert plan[("甲", "乙")] == [[("4", "甲"), ("5", "乙")]]
+    assert plan[("甲",)] == [[("1", "甲")]] and plan[("乙",)] == [[("3", "乙")]]
+
+
+def test_批次里有清单上没有的段_算不出位置():
+    assert plan_batches([[("1", "甲"), ("2", "乙")]], [["甲"], ["丙"]]) is None
+
+
+def test_几千段的表格很快算完():
+    group = _table(1200)
+    started = time.perf_counter()
+    plan = plan_batches([group], [[s for _, s in part] for part in reversed(_batches(group))])
+    assert sum(len(parts) for parts in plan.values()) == len(_batches(group))
+    assert time.perf_counter() - started < 5

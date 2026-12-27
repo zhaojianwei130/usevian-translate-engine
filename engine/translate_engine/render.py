@@ -176,6 +176,7 @@ def render(
     total, done = sum(b - a + 1 for _, a, b in todo), 0
     for n, first, last in todo:
         mine = [s for s in segments if s.chunk == n]
+        groups, plan = _groups(mine), None
         for attempt in range(MAX_ATTEMPTS):
             d = work / f"render-{n}-{attempt}"
             d.mkdir(parents=True)
@@ -190,16 +191,23 @@ def render(
                 opts["lang_out"],
                 min_text_length=parse["min_text_length"],
                 ocr_mode=parse["ocr_mode"],
-                groups=_groups(mine),
+                groups=groups,
                 translations=good,
                 font_family=opts["font_family"],
+                plan=plan,
             )
             again, regions = read_chunk(result, n, first)
-            if result.translator.unknown or not _same_segmentation(mine, again):
+            if not _same_segmentation(mine, again):
                 raise EngineError("segmentation_drift", f"第 {n} 块切段与清单不同")
-            items, wrong = _place(result, mine, good, rejected, first)
+            wrong = result.translator.unknown
+            if not wrong:
+                items, wrong = _place(result, mine, good, rejected, first)
             if not wrong:
                 break
+            # 切段没变，只是有几批认错了位置。这时全部批次都见过了，算出各在哪里再排一次
+            plan = upstream.plan_batches(groups, result.translator.batches)
+            if plan is None and result.translator.unknown:
+                raise EngineError("segmentation_drift", f"第 {n} 块切段与清单不同")
             shutil.rmtree(d)
         else:
             raise EngineError("segmentation_drift", f"{wrong} 段译文位置不符")

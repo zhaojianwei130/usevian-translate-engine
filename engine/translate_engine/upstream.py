@@ -160,12 +160,77 @@ class _Retries:
         return i
 
 
-class _Lookup(_Collector):
-    """第二遍：按位置取译文。groups 是第一遍得到的各组段（编号、原文），组内次序不变。"""
+Part = list[tuple[str, str]]
+Plan = dict[tuple[str, ...], list[Part]]
+# 正常的表格几千步就能排完；有歧义到这个程度就放弃，照旧报对不上
+PLAN_STEPS = 200_000
 
-    def __init__(self, lang_in, lang_out, groups, translations: dict[str, str]):
+
+def plan_batches(groups: Sequence[Sequence[tuple[str, str]]], batches: list[list[str]]) -> Plan | None:
+    """知道全部批次之后，算出每一批在哪几段。排不出来返回 None。
+
+    上游把一组段依次切成几批，却不按次序来问。密集表格里满是相同的小格，只看眼前这一批会认错位置，
+    占掉别的批次的段。各批首尾相接、互不重叠，从头排一遍就只剩对的那种。
+    """
+    left = Counter(tuple(b) for b in batches)
+    keys = defaultdict(list)
+    for key in sorted(left, key=len, reverse=True):
+        keys[key[0]].append(key)
+    waiting = len(batches)
+    texts = [[s for _, s in group] for group in groups]
+
+    def options(g: int, at: int) -> list[tuple[str, ...] | None]:
+        fits = [k for k in keys[texts[g][at]] if left[k] and tuple(texts[g][at : at + len(k)]) == k]
+        # 最后才试跳过：接续组只剩一段时，本页那一批里没有它
+        return [*fits, None]
+
+    def start(g: int, at: int) -> tuple[int, int]:
+        while g < len(texts) and at >= len(texts[g]):
+            g, at = g + 1, 0
+        return g, at
+
+    g, at = start(0, 0)
+    # 每层记：位置、还没试的选法、正在用的批次。层数可以上千，不用递归
+    stack = [[g, at, None, None]]
+    for _ in range(PLAN_STEPS):
+        if not waiting:
+            plan: Plan = defaultdict(list)
+            for g, at, _, key in stack:
+                if key:
+                    plan[key].append(list(groups[g][at : at + len(key)]))
+            return plan
+        top = stack[-1]
+        g, at, rest, key = top
+        if key:  # 从更深处退回来，这种选法不行
+            left[key] += 1
+            waiting += 1
+            top[3] = None
+        if rest is None:
+            rest = top[2] = options(g, at) if g < len(texts) else []
+        if not rest:
+            stack.pop()
+            if not stack:
+                return None
+            continue
+        key = top[3] = rest.pop(0)
+        if key:
+            left[key] -= 1
+            waiting -= 1
+        stack.append([*start(g, at + (len(key) if key else 1)), None, None])
+    return None
+
+
+class _Lookup(_Collector):
+    """第二遍：按位置取译文。groups 是第一遍得到的各组段（编号、原文），组内次序不变。
+
+    plan 是上一次对不上之后算出的各批位置，给了就先按它取。
+    """
+
+    def __init__(self, lang_in, lang_out, groups, translations: dict[str, str], plan: Plan | None = None):
         super().__init__(lang_in, lang_out)
         self.groups = groups
+        self.plan = {key: deque(parts) for key, parts in (plan or {}).items()}
+        self.batches: list[list[str]] = []
         self.translations = translations
         self.used: set[str] = set()
         # 上游拒收一条译文后会单独再问一次，只给原文。记下交过的段和答复，重试时还给同一条译文。
@@ -174,6 +239,9 @@ class _Lookup(_Collector):
 
     def batch(self, sources):
         n = len(sources)
+        self.batches.append(sources)
+        if waiting := self.plan.get(tuple(sources)):
+            return self._take(waiting.popleft())
         for group in self.groups:
             for j in range(len(group) - n + 1):
                 part = group[j : j + n]
@@ -398,6 +466,7 @@ def run_chunk(
     groups: Sequence[Sequence[tuple[str, str]]] | None = None,
     translations: dict[str, str] | None = None,
     font_family: str | None = None,
+    plan: Plan | None = None,
 ) -> RunResult:
     """跑一遍上游。不给 groups 就是第一遍。"""
     for name in ("out", "work", "stage"):
@@ -405,7 +474,7 @@ def run_chunk(
     translator = (
         _Collector(lang_in, lang_out)
         if groups is None
-        else _Lookup(lang_in, lang_out, groups, translations or {})
+        else _Lookup(lang_in, lang_out, groups, translations or {}, plan)
     )
     config = TranslationConfig(
         translator,
