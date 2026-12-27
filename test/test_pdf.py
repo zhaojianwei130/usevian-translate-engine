@@ -328,3 +328,44 @@ def test_不相交的小图只按文字行筛选一次():
     )
     assert has_hidden_layer(page, 100)
     assert comparisons < 500
+
+
+@pytest.mark.parametrize(
+    "clip,hidden",
+    [
+        (b"320 0 60 200 re W n", False),
+        (b"0 0 300 200 re W n", True),
+        (b"0 0 400 200 re 0 70 300 60 re W* n", False),
+    ],
+)
+def test_底图上方的小图只有裁剪后仍盖住正文才算遮挡(make_pdf, tmp_path, clip, hidden):
+    pix = _picture(make_pdf)
+    out = tmp_path / "clip.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=200)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((50, 100), LINE)
+        page.insert_image((20, 70, 380, 130), pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        doc.update_stream(ref, b"q " + clip + b" " + doc.xref_stream(ref) + b" Q")
+        doc.save(out)
+    assert probe(out)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("rotation", [90, 180, 270])
+@pytest.mark.parametrize("left,hidden", [(380, False), (180, True)])
+def test_旋转且缩放的页面按实际裁剪范围判断遮挡(make_pdf, tmp_path, rotation, left, hidden):
+    pix = _picture(make_pdf)
+    out = tmp_path / "scaled.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=200)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((200, 150), LINE)
+        page.insert_image((180, 120, 400, 180), pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        clip = b"q %d 0 %d 200 re W n " % (left, 400 - left)
+        doc.update_stream(ref, clip + doc.xref_stream(ref) + b" Q")
+        page.set_rotation(rotation)
+        doc.xref_set_key(page.xref, "UserUnit", "2")
+        doc.save(out)
+    assert probe(out)["layered_pages"] == int(hidden)

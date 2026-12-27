@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pymupdf
+from pymupdf import mupdf
 
 from .model import EngineError
 
@@ -42,9 +43,18 @@ def open_pdf(path: str | Path) -> pymupdf.Document:
     return doc
 
 
+def derotation(page: pymupdf.Page) -> pymupdf.Matrix:
+    """旋转后的显示坐标转回取字坐标。原矩阵的平移量可能没有乘 UserUnit。"""
+    matrix = pymupdf.Matrix(page.derotation_matrix)
+    matrix.e = matrix.f = 0
+    bounds = page.rect * matrix
+    matrix.e, matrix.f = -bounds.x0, -bounds.y0
+    return matrix
+
+
 def _is_page_sized(page: pymupdf.Page, box) -> bool:
     # 图片坐标没有随页面旋转，横长页旋转 90 度后不能用竖长的显示框裁它。
-    bounds = page.rect * page.derotation_matrix
+    bounds = page.rect * derotation(page)
     area = abs(bounds)
     return bool(area) and abs(pymupdf.Rect(box) & bounds) / area >= SCAN_MIN_IMAGE_AREA
 
@@ -53,6 +63,68 @@ def _is_scanned(page: pymupdf.Page, chars: int) -> bool:
     if chars >= SCAN_MAX_CHARS:
         return False
     return any(_is_page_sized(page, i["bbox"]) for i in page.get_image_info())
+
+
+class _ImageClips(mupdf.FzDevice2):
+    """按绘制顺序取每张图生效的裁剪框。复杂路径可能有洞，不能只取它的外框。"""
+
+    def __init__(self):
+        super().__init__()
+        self.clips = []
+        self.rectangular = [True]
+        self.use_virtual_fill_image()
+        self.use_virtual_clip_path()
+        self.use_virtual_clip_stroke_path()
+        self.use_virtual_clip_text()
+        self.use_virtual_clip_stroke_text()
+        self.use_virtual_clip_image_mask()
+        self.use_virtual_end_mask()
+        self.use_virtual_pop_clip()
+
+    def clip_path(self, ctx, path, even_odd, ctm, scissor):
+        self.rectangular.append(self.rectangular[-1] and mupdf.ll_fz_path_is_rect(path, ctm))
+
+    def _unknown(self, *args):
+        self.rectangular.append(False)
+
+    clip_stroke_path = clip_text = clip_stroke_text = clip_image_mask = end_mask = _unknown
+
+    def pop_clip(self, *args):
+        if len(self.rectangular) > 1:
+            self.rectangular.pop()
+
+    def fill_image(self, ctx, image, ctm, alpha, params):
+        if not self.rectangular[-1] or alpha < 1:
+            self.clips.append(pymupdf.Rect())
+            return
+        r = self.fz_device_current_scissor()
+        self.clips.append(pymupdf.Rect(r.x0, r.y0, r.x1, r.y1))
+
+
+def _image_covers(page, images, big):
+    info = page.get_image_info()
+    # 缺少图片信息时无法确认小图是否透明，只保留整页扫描图的判断。
+    if len(info) != len(images) or any("bbox" not in item for item in info):
+        return [(n, *box) for (n, box), large in zip(images, big) if large]
+
+    # get_bboxlog 没有裁剪信息。让 MuPDF 用同一绘制顺序走一遍，不解码图片像素。
+    # 直接按取字坐标绘制，让裁剪框和图片外框使用同一坐标系。
+    transform = mupdf.FzMatrix(*derotation(page))
+    device = _ImageClips()
+    try:
+        mupdf.fz_run_page(page.this, device, transform, mupdf.FzCookie())
+    finally:
+        mupdf.fz_close_device(device)
+    if len(device.clips) != len(images):
+        return []
+    covers = []
+    for (n, box), large, item, clip in zip(images, big, info, device.clips, strict=True):
+        if not large and item.get("has-mask", False):
+            continue
+        visible = pymupdf.Rect(box) & clip
+        if not visible.is_empty:
+            covers.append((n, *visible))
+    return covers
 
 
 def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
@@ -71,16 +143,9 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
     big = [_is_page_sized(page, box) for _, box in images]
     if not any(big):
         return False
-    info = page.get_image_info()
-    # 两边都按绘制次序列出图片；对不上数时不知道哪张透明，全都算挡住
-    masked = [i.get("has-mask", False) for i in info] if len(info) == len(images) else []
-    covers = [
-        (n, *box)
-        for k, (n, box) in enumerate(images)
-        if big[k] or not (masked and masked[k])
-    ]
+    covers = _image_covers(page, images, big)
     # 字的坐标以裁剪框左上角为原点，不随旋转属性转动
-    sx0, sy0, sx1, sy1 = page.rect * page.derotation_matrix
+    sx0, sy0, sx1, sy1 = page.rect * derotation(page)
     visible = 0
     for span in page.get_texttrace():
         if span["type"] == 3:
