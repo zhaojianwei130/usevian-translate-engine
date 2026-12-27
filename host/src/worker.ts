@@ -34,13 +34,15 @@ async function offer(env: Env, message: Dispatch): Promise<Outcome> {
       unreachable += 1;
       continue;
     }
-    if (outcome !== "busy") return outcome;
+    if (outcome !== "busy") return noteUnreachable(unreachable, outcome);
   }
-  if (unreachable) {
-    log("error", { stage: "queue", code: "slot_unreachable", count: unreachable });
-    return "retry";
-  }
-  return "busy";
+  return noteUnreachable(unreachable, unreachable ? "retry" : "busy");
+}
+
+/** 后面的对象接下了也要记，否则一个对象长期坏着却没有报警 */
+function noteUnreachable(count: number, outcome: Outcome): Outcome {
+  if (count) log("error", { stage: "queue", code: "slot_unreachable", count });
+  return outcome;
 }
 
 async function putBack(env: Env, message: Message): Promise<void> {
