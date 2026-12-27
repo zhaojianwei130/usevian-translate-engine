@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 import threading
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -123,6 +123,43 @@ class _Collector(BaseTranslator):
         return "</style>"
 
 
+_Given = tuple[str, str, str | None]
+
+
+class _Retries:
+    """同文的重试只给原文。按交付顺序优先取被拒收的段，找不到时回退到最早的一段。"""
+
+    def __init__(self, items: list[_Given]):
+        self.pending = deque(items)
+        self.accepted: deque[_Given] = deque()
+        self.counts = Counter(answer for _, _, answer in items)
+
+    def __bool__(self):
+        return bool(self.counts)
+
+    def append(self, item: _Given):
+        self.pending.append(item)
+        self.counts[item[2]] += 1
+
+    def take(self) -> str:
+        # 答复相同不必分词。不同才向前查，每段最多判断一次，已收下的仍保留给回退用。
+        if len(self.counts) > 1:
+            while self.pending:
+                item = self.pending.popleft()
+                if _refused(item[1], item[2]):
+                    break
+                self.accepted.append(item)
+            else:
+                item = self.accepted.popleft()
+        else:
+            item = (self.accepted or self.pending).popleft()
+        i, _, answer = item
+        self.counts[answer] -= 1
+        if not self.counts[answer]:
+            del self.counts[answer]
+        return i
+
+
 class _Lookup(_Collector):
     """第二遍：按位置取译文。groups 是第一遍得到的各组段（编号、原文），组内次序不变。"""
 
@@ -132,7 +169,7 @@ class _Lookup(_Collector):
         self.translations = translations
         self.used: set[str] = set()
         # 上游拒收一条译文后会单独再问一次，只给原文。记下交过的段和答复，重试时还给同一条译文。
-        self.given: dict[str, list[tuple[str, str, str | None]]] = defaultdict(list)
+        self.given: dict[str, list[_Given] | _Retries] = defaultdict(list)
         self.unknown = 0
 
     def batch(self, sources):
@@ -168,26 +205,16 @@ class _Lookup(_Collector):
         return None if _LEADER.search(source) else source
 
     def single(self, source):
-        waiting = self.given.get(source.strip())
+        key = source.strip()
+        waiting = self.given.get(key)
         if not waiting:
             self.unknown += 1
             return source
-        pick = _retried(waiting)
-        waiting.remove(pick)
-        text = self.translations.get(pick[0], source)
+        # 多数段没有重试，第一次单独来问才建队列。
+        if isinstance(waiting, list):
+            waiting = self.given[key] = _Retries(waiting)
+        text = self.translations.get(waiting.take(), source)
         return source if text == source else shorten_leaders(text)
-
-
-def _retried(waiting: list[tuple[str, str, str | None]]) -> tuple[str, str, str | None]:
-    """原文相同的几段里，上游单独再问的是哪一段。
-
-    上游只给原文，不说是哪一段。已被收下的段也在 waiting 里，所以不能取最早交的：
-    同文不同译、只有后一段被拒收时，会把前一段的译文交出去。按上游的规则算出会被拒收的，取其中最早的。
-    都算不出来就取最早的那段，放错了 _place 会查出来，不会悄悄错位。
-    """
-    if len({answer for _, _, answer in waiting}) == 1:
-        return waiting[0]  # 答复都一样，取哪段都对，不用算
-    return next((w for w in waiting if _refused(w[1], w[2])), waiting[0])
 
 
 _tokens = None
