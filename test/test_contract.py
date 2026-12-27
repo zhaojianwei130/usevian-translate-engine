@@ -125,3 +125,18 @@ def test_块号必须按次序从_0_起(indexes):
     contract.read_segments(base["segments"], digest)
     with pytest.raises(EngineError, match="invalid_job"):
         contract.read_segments(data, digest)
+
+
+def test_摆正规则变更后拒绝旧版识别清单(monkeypatch):
+    from translate_engine import ENGINE_VERSION
+
+    # 这里需要真实版本，不能沿用契约样例的虚拟版本。
+    monkeypatch.setattr(contract, "ENGINE_VERSION", ENGINE_VERSION)
+    job = load("rules.json")["base"]["job"]
+    job["parse"].update(ocr_mode="on", engine_version="0.4.3")
+    digest = contract.extraction_digest(job["input"]["sha256"], job["parse"])
+    with pytest.raises(EngineError, match="engine_mismatch"):
+        contract.check_job(job)
+    job["parse"]["engine_version"] = ENGINE_VERSION
+    contract.check_job(job)
+    assert contract.extraction_digest(job["input"]["sha256"], job["parse"]) != digest
