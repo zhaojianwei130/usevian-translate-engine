@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from . import level, upstream
-from .contract import clean, signature
+from .contract import MAX_SEGMENTS, clean, signature
 from .model import EngineError, Region, Segment
 from .pdf import chunk_ranges, open_pdf, write_chunk
 
@@ -109,6 +109,9 @@ def extract(
         segments += mine
         regions += areas
         shutil.rmtree(d)  # 中间文件用完即删，长文件才不会占满磁盘
+        # 每块之后就查，超了不再解析后面的块：段多的文件越往后越占内存，等全部收完再查可能先耗尽
+        if len(segments) > MAX_SEGMENTS:
+            raise EngineError("too_large", f"超过 {MAX_SEGMENTS} 段")
         if on_progress:
             on_progress(last, total)
     return segments, regions, chunks, skews
