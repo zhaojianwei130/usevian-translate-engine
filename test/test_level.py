@@ -101,6 +101,8 @@ def test_字符串里像指令的字不动(tmp_path):
 )
 def test_套了括号的字符串里像指令的字也不动(tmp_path, words):
     # 成对的括号在 PDF 字符串里不用转义
+    # 最短的样本只有 19 个非空白字符，补足扫描页门槛才能真正走到矩阵改写。
+    words = "Sample " + words
     f = _scan(tmp_path / "a.pdf", _line(ONE + " 50 150", words))
     level.straighten(f)
     with pymupdf.open(f) as d:

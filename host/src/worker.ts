@@ -29,7 +29,16 @@ async function offer(env: Env, message: Dispatch): Promise<Outcome> {
         method: "POST",
         body: JSON.stringify(message),
       });
+      if (!response.ok) {
+        await response.body?.cancel();
+        unreachable += 1;
+        continue;
+      }
       ({ outcome } = await response.json<{ outcome: Outcome }>());
+      if (!["busy", "accepted", "discard", "retry"].includes(outcome)) {
+        unreachable += 1;
+        continue;
+      }
     } catch {
       unreachable += 1;
       continue;

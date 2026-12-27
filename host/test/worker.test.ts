@@ -126,3 +126,12 @@ test.each(["", "0", "abc", "1.5"])("并发数配置无效（%s）：不领取，
   expect(await world.deliver()).toBe("retry");
   expect(world.claims).toEqual([]);
 });
+
+test.each([200, 503])("首槽返回 %i 但没有合法结果，仍要问下一个槽", async (status) => {
+  world.give(makeJob("probe"), undefined, 1);
+  world.slot(0).fetch = async () => Response.json({ error: "unavailable" }, { status });
+  expect(await world.deliver()).toBe("ack");
+  await world.slot(1).finish();
+  expect(world.final.event).toBe("done");
+  expect(world.logs.join()).toContain("slot_unreachable");
+});

@@ -39,6 +39,7 @@ class Jobs:
         self.current: str | None = None
         self.process: subprocess.Popen | None = None
         self.deadline = 0.0
+        self.timer: threading.Timer | None = None
         self.stopping = False
         shutil.rmtree(root, ignore_errors=True)
         root.mkdir(parents=True)
@@ -58,13 +59,18 @@ class Jobs:
             self.dir(job).mkdir(exist_ok=True)
             return True
 
-    def start(self, job: str, body: dict) -> str | None:
+    def start(self, job: str, body: dict, deadline_ms: int | None = None) -> str | None:
         with self.lock:
             if self.current != job or self.process is not None:
                 return "conflict"
             d = self.dir(job)
             (d / "job.json").write_text(json.dumps(body), "utf-8")
             seconds = body.get("timeout_ms", 900_000) / 1000
+            # 不改作业正文的契约下限。跨进程传绝对时间，收到后用单调时钟计时。
+            if deadline_ms is not None:
+                seconds = min(seconds, (deadline_ms - time.time_ns() // 1_000_000) / 1000)
+                if seconds <= 0:
+                    return "timeout"
             self.deadline = time.monotonic() + seconds
             self.process = subprocess.Popen(
                 [sys.executable, "-m", "translate_engine.worker", str(d)],
@@ -72,9 +78,10 @@ class Jobs:
                 start_new_session=True,
             )
             # 宿主不来查询（比如卡在发结果回调）时也要到点停下，不能靠查询顺带检查时限
-            timer = threading.Timer(seconds, self._expire, (self.process,))
-            timer.daemon = True
-            timer.start()
+            delay = max(0.0, self.deadline - time.monotonic())
+            self.timer = threading.Timer(delay, self._expire, (self.process,))
+            self.timer.daemon = True
+            self.timer.start()
             return None
 
     def _expire(self, process: subprocess.Popen) -> None:
@@ -87,6 +94,10 @@ class Jobs:
         _write(self.dir(self.current) / "result.json", _failed("timeout", True))
 
     def _kill(self) -> None:
+        # 作业提前结束时别让旧定时器一直等到原定截止时间。
+        if self.timer is not None:
+            self.timer.cancel()
+            self.timer = None
         if self.busy():
             os.killpg(self.process.pid, signal.SIGKILL)
         if self.process:
@@ -121,8 +132,9 @@ class Jobs:
     def stop(self) -> None:
         with self.lock:
             self.stopping = True
-            if self.busy():
-                self._kill()
+            running = self.busy()
+            self._kill()
+            if running:
                 _write(self.dir(self.current) / "result.json", _failed("internal", True, "容器停止"))
 
 
@@ -230,8 +242,11 @@ class Handler(BaseHTTPRequestHandler):
             assert isinstance(body, dict)
         except (ValueError, AssertionError):
             return self._json(400, {"error": "bad_json"})
-        if error := self.jobs.start(r[0], body):
-            return self._json(409, {"error": error})
+        deadline = self.headers.get("x-job-deadline-ms")
+        if deadline is not None and not re.fullmatch(r"[0-9]{1,16}", deadline):
+            return self._json(400, {"error": "bad_deadline"})
+        if error := self.jobs.start(r[0], body, int(deadline) if deadline else None):
+            return self._json(408 if error == "timeout" else 409, {"error": error})
         return self._json(202, {"state": "running"})
 
     def do_DELETE(self):

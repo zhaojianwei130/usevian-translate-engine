@@ -43,8 +43,10 @@ def open_pdf(path: str | Path) -> pymupdf.Document:
 
 
 def _is_page_sized(page: pymupdf.Page, box) -> bool:
-    area = abs(page.rect)
-    return bool(area) and abs(pymupdf.Rect(box) & page.rect) / area >= SCAN_MIN_IMAGE_AREA
+    # 图片坐标没有随页面旋转，横长页旋转 90 度后不能用竖长的显示框裁它。
+    bounds = page.rect * page.derotation_matrix
+    area = abs(bounds)
+    return bool(area) and abs(pymupdf.Rect(box) & bounds) / area >= SCAN_MIN_IMAGE_AREA
 
 
 def _is_scanned(page: pymupdf.Page, chars: int) -> bool:
@@ -83,7 +85,13 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
     for span in page.get_texttrace():
         if span["type"] == 3:
             continue
-        later = [c[1:] for c in covers if c[0] > span["seqno"]]
+        # 先按整段文字的外框排除无交集的小图，避免每个字符重复遍历所有图片。
+        left, top, right, bottom = span["bbox"]
+        later = [
+            (a, b, c, d)
+            for n, a, b, c, d in reversed(covers)
+            if n > span["seqno"] and a < right and b < bottom and c > left and d > top
+        ]
         for c in span["chars"]:
             if chr(c[0]).isspace():
                 continue

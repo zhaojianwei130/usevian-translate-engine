@@ -284,3 +284,47 @@ def test_双语拼页_左右等高对齐_裁掉的内容不露出来(tmp_path, f
         assert a.y0 == pytest.approx(b.y0, abs=0.1)
         assert max(d[0].get_pixmap(clip=(0, 0, 1000, 60)).samples) == 255
         assert min(d[0].get_pixmap(clip=(0, 0, 1000, 60)).samples) == 255
+
+
+def test_横长页面旋转后仍按未旋转的图片坐标判断遮挡(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "rotated.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=900, height=300)
+        page.insert_text((450, 100), LINE)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.set_rotation(90)
+        doc.save(out)
+    assert probe(out)["layered_pages"] == 1
+
+
+def test_不相交的小图只按文字行筛选一次():
+    from types import SimpleNamespace
+    from translate_engine.pdf import has_hidden_layer
+
+    comparisons = 0
+
+    class Edge(float):
+        def __le__(self, x):
+            nonlocal comparisons
+            comparisons += 1
+            return super().__le__(x)
+
+    # 一大块文字压在最后的底图下，旁边的小图不该和每个字分别比较。
+    rect = pymupdf.Rect(0, 0, 600, 800)
+    images = [("fill-image", (Edge(500), 0, 510, 10))] * 100 + [("fill-image", tuple(rect))]
+    span = {
+        "seqno": 0,
+        "type": 0,
+        "bbox": (0, 0, 400, 10),
+        "chars": [(65, 0, 0, (x, 0, x + 4, 10)) for x in range(0, 400, 4)],
+    }
+    page = SimpleNamespace(
+        rect=rect,
+        derotation_matrix=pymupdf.Identity,
+        get_bboxlog=lambda: [("fill-text", span["bbox"]), *images],
+        get_image_info=lambda: [{} for _ in images],
+        get_texttrace=lambda: [span],
+    )
+    assert has_hidden_layer(page, 100)
+    assert comparisons < 500

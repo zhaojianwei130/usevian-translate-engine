@@ -293,12 +293,19 @@ export class EngineSlot {
         };
         const response = await this.ask(path, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            // 作业正文有一分钟的下限，容器的看门狗还需要真正的截止时间。
+            "x-job-deadline-ms": String(state.deadline),
+          },
           body: JSON.stringify(body),
           signal: this.within(state, 30 * second),
         });
         await response.body?.cancel();
         // 409：上次已经开始了，只是没来得及存下来
+        if (response.status === 408 || this.overdue(state)) {
+          return this.fail(state, "timeout", "作业超过时限");
+        }
         if (response.status !== 202 && response.status !== 409) {
           return this.fail(state, "internal", `容器没有接受作业，状态 ${response.status}`);
         }
@@ -309,6 +316,7 @@ export class EngineSlot {
       case "upload": {
         if (state.index === 0 && state.attempts === 0) {
           if (await this.cancelled(state, "upload")) return this.go(state, "clean");
+          if (this.overdue(state)) return this.fail(state, "timeout", "作业超过时限");
         }
         const urls = Object.entries(job.output_urls ?? {}) as [OutputName, string][];
         const [name, url] = urls[state.index]!;
@@ -322,6 +330,7 @@ export class EngineSlot {
             signal: limit,
           }),
         );
+        if (this.overdue(state)) return this.fail(state, "timeout", "作业超过时限");
         const delay = this.next(state, urls.length, "report");
         if (state.index === 0) this.finish(state);
         return delay;
@@ -332,6 +341,7 @@ export class EngineSlot {
   private async boot(state: State): Promise<number> {
     if (state.boot_deadline === undefined) {
       if (await this.cancelled(state, "download")) return this.go(state, "clean");
+      if (this.overdue(state)) return this.fail(state, "timeout", "作业超过时限");
       state.boot_deadline = Date.now() + bootLimit;
     }
     if (Date.now() >= state.boot_deadline) {
@@ -347,7 +357,7 @@ export class EngineSlot {
       return second;
     }
     try {
-      const response = await this.ask("/health", { signal: AbortSignal.timeout(2 * second) });
+      const response = await this.ask("/health", { signal: this.within(state, 2 * second) });
       await response.body?.cancel();
       if (response.ok) return this.go(state, "download");
     } catch {
@@ -368,6 +378,7 @@ export class EngineSlot {
       return this.fail(state, "internal", "容器里没有这个作业");
     }
     const result = await response.json<ContainerState>();
+    if (this.overdue(state)) return this.fail(state, "timeout", "作业超过时限");
     switch (result.state) {
       case "running": {
         state.pages = { done: result.done ?? 0, total: result.total ?? 0 };
@@ -510,13 +521,19 @@ export class EngineSlot {
     state.progress_pages = state.pages.done;
     let status: number;
     try {
-      status = await callback(this.env, state, "progress", {
-        contract: 1,
-        job_id: state.job_id,
-        stage,
-        pages_done: state.pages.done,
-        pages_total: state.pages.total,
-      });
+      status = await callback(
+        this.env,
+        state,
+        "progress",
+        {
+          contract: 1,
+          job_id: state.job_id,
+          stage,
+          pages_done: state.pages.done,
+          pages_total: state.pages.total,
+        },
+        state.deadline,
+      );
     } catch {
       return false;
     }
