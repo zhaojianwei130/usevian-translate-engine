@@ -15,7 +15,7 @@ from . import covers, level, upstream
 from .contract import signature
 from .extract import read_chunk
 from .model import EngineError, OutputPage, Placed, Region, Segment
-from .pdf import make_dual, merge, open_pdf, page_box, write_chunk
+from .pdf import derotation, make_dual, merge, open_pdf, page_box, write_chunk
 
 Progress = Callable[[int, int], None]
 
@@ -116,6 +116,12 @@ def _formulas(source: Path, output: Path, first: int, regions: list[Region]) -> 
     return found
 
 
+def _user_unit(page: pymupdf.Page) -> float:
+    # 旋转页的两个变换矩阵都可能漏掉 UserUnit。显示宽度已缩放，裁剪框仍用原单位。
+    width = page.cropbox.height if page.rotation in (90, 270) else page.cropbox.width
+    return page.rect.width / width if width else 1.0
+
+
 def _page_rect(page: pymupdf.Page, bbox) -> pymupdf.Rect:
     """PDF 用户空间的框换成取字用的坐标：以可见范围左上角为原点，y 向下，不随旋转属性转动。
 
@@ -123,7 +129,7 @@ def _page_rect(page: pymupdf.Page, bbox) -> pymupdf.Rect:
     """
     x0, _, _, top = page_box(page)
     a, b, c, d = bbox
-    return pymupdf.Rect(a - x0, top - d, c - x0, top - b)
+    return pymupdf.Rect(a - x0, top - d, c - x0, top - b) * _user_unit(page)
 
 
 def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> numpy.ndarray:
@@ -131,7 +137,7 @@ def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> numpy.ndarray:
 
     box 和取字一样不随旋转属性转动，渲染的裁剪框却是转过的。大框降低分辨率，像素数不超过 INK_PIXELS。
     """
-    clip = (box * page.rotation_matrix).normalize()
+    clip = (box * ~derotation(page)).normalize()
     dpi = min(INK_DPI, int(72 * (INK_PIXELS / max(abs(clip), 1)) ** 0.5))
     pix = page.get_pixmap(clip=clip, dpi=max(dpi, 1), colorspace=pymupdf.csGRAY, alpha=False)
     gray = numpy.frombuffer(pix.samples, numpy.uint8).reshape(pix.height, pix.stride)[:, : pix.width]

@@ -90,3 +90,29 @@ def test_有字符的公式照旧按字符核对(tmp_path):
     formula = [Region(1, "formula", BOX)]
     assert _formulas(source, source, 1, formula) == formula
     assert _formulas(source, moved, 1, formula) == []
+
+
+@pytest.mark.parametrize("rotation", [0, 90, 180, 270])
+@pytest.mark.parametrize("drawn", [False, True], ids=["文字", "线条"])
+def test_用户单位缩放后仍在正确位置核对公式(tmp_path, rotation, drawn):
+    def make(name, present):
+        path = tmp_path / name
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=200, height=200)
+            if present:
+                if drawn:
+                    page.draw_line((50, 100), (150, 100))
+                else:
+                    page.insert_text((50, 105), "x = a + b")
+            if rotation:
+                page.set_cropbox(pymupdf.Rect(20, 20, 190, 180))
+            page.set_rotation(rotation)
+            doc.xref_set_key(page.xref, "UserUnit", "2")
+            doc.save(path)
+        return path
+
+    source = make("source.pdf", True)
+    gone = make("gone.pdf", False)
+    formula = [Region(1, "formula", BOX)]
+    assert _formulas(source, source, 1, formula) == formula
+    assert _formulas(source, gone, 1, formula) == []
