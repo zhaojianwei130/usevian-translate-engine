@@ -77,22 +77,44 @@ def _place(result, segments, good, rejected, first) -> tuple[list[Placed], int]:
     return placed, wrong
 
 
+# 公式里取不到字符时改看画出来的样子：原来深色的点有这么多还在，才算保留
+INK_KEPT = 0.8
+
+
 def _formulas(source: Path, output: Path, first: int, regions: list[Region]) -> list[Region]:
-    """在输出的 PDF 里找独立公式：原来的位置上，原有的字符都还在，才算保留。"""
+    """在输出的 PDF 里找独立公式：原来的位置上，原有的字符都还在，才算保留。
+
+    公式是画出来的线条或图片时没有字符可比，空的字符集怎么减都是空，不能据此算保留。
+    """
     found = []
     with pymupdf.open(source) as a, pymupdf.open(output) as b:
         for r in regions:
             if r.kind != "formula":
                 continue
-            chars = []
-            for doc in (a, b):
-                page = doc[r.page - first]
-                box = (pymupdf.Rect(r.bbox) * page.transformation_matrix).normalize()
-                words = page.get_text("text", clip=box + (-2, -2, 2, 2))
-                chars.append(Counter(re.sub(r"\s", "", words)))
-            if not chars[0] - chars[1]:
+            pages = [doc[r.page - first] for doc in (a, b)]
+            boxes = [
+                (pymupdf.Rect(r.bbox) * page.transformation_matrix).normalize() + (-2, -2, 2, 2)
+                for page in pages
+            ]
+            chars = [
+                Counter(re.sub(r"\s", "", page.get_text("text", clip=box)))
+                for page, box in zip(pages, boxes, strict=True)
+            ]
+            if chars[0]:
+                kept = not chars[0] - chars[1]
+            else:
+                was, now = (_ink(page, box) for page, box in zip(pages, boxes, strict=True))
+                kept = bool(was) and len(was & now) >= len(was) * INK_KEPT
+            if kept:
                 found.append(r)
     return found
+
+
+def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> set[tuple[int, int]]:
+    """框里深色像素的位置。"""
+    pix = page.get_pixmap(clip=box, dpi=144, colorspace=pymupdf.csGRAY, alpha=False)
+    w, data = pix.width, pix.samples
+    return {(i % w, i // w) for i, v in enumerate(data) if v < 160}
 
 
 def render(
