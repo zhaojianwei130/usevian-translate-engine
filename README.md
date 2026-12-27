@@ -46,6 +46,8 @@ COPYFILE_DISABLE=1 tar -cf - test engine schema pyproject.toml | docker run --rm
   -c 'pip install -q --target /pt pytest==9.2.0 && mkdir /t && tar -C /t -xf - && cd /t && HOME=/home/engine PYTHONPATH=/t/engine:/pt python -m pytest -q'
 ```
 
+`test_vectors.py` 拿 `schema/vectors/pdf/expected.json` 里的回归基线逐段比较。基线的版本不是当前 `ENGINE_VERSION` 时这项测试失败：在镜像里设 `ENGINE_BASELINE_DIR=<目录>` 跑一遍 `model` 测试，把写出的结果交契约维护方审阅后同步过来。
+
 `requirements.lock` 只用于 Linux x86-64 镜像，不含 BabelDOC，它由构建镜像时编译的轮子提供。
 
 ## 构建镜像
