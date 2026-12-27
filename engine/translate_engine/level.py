@@ -26,12 +26,51 @@ _STEP = re.compile(
     + rb"\s+(?P<name>cm|Tm)\b)",
     re.S,
 )
-# 指令之外的几种内容：字符串、十六进制串、注释、内联图片的数据。里面可能碰巧有像指令的字，要整段跳过
+# 指令之外的几种内容：字符串、十六进制串、注释、内联图片。里面可能碰巧有像指令的字，要整段跳过
 # 「<<」「>>」是字典的括号，不是十六进制串
-_OPAQUE = re.compile(rb"\(|(?<!<)<(?!<)|%|(?:^|(?<=\s))ID\s")
+_OPAQUE = re.compile(rb"\(|(?<!<)<(?!<)|%|(?:^|(?<=\s))BI(?=\s)")
 _PAREN = re.compile(rb"\\.|[()]", re.S)
 _LINE_END = re.compile(rb"[\r\n]")
-_IMAGE_END = re.compile(rb"\sEI(?![^\s])")
+_IMAGE_DATA = re.compile(rb"\sID\s")
+_IMAGE_END = re.compile(rb"\s*EI(?![^\s])")
+_IMAGE_GUESS = re.compile(rb"\sEI(?![^\s])")
+_IMAGE_TOKEN = re.compile(rb"/[^\s/\[\]()<>{}%]*|[-+]?\d+|true|false|\[|\]")
+_COMPONENTS = {
+    b"/G": 1, b"/DeviceGray": 1, b"/CalGray": 1,
+    b"/RGB": 3, b"/DeviceRGB": 3, b"/CalRGB": 3,
+    b"/CMYK": 4, b"/DeviceCMYK": 4,
+    b"/I": 1, b"/Indexed": 1,
+}
+
+
+def _image_bytes(params: bytes) -> int | None:
+    """内联图片数据的字节数。压缩过的、色彩空间要查资源的算不出来，返回 None。"""
+    tokens, values, i = _IMAGE_TOKEN.findall(params), {}, 0
+    while i + 1 < len(tokens):
+        key, value = tokens[i], tokens[i + 1]
+        i += 2
+        if value == b"[":
+            # 数组只认第一个元素：索引色写成 [/I /RGB 255 <…>]
+            value = tokens[i] if i < len(tokens) else b"]"
+            while i < len(tokens) and tokens[i] != b"]":
+                i += 1
+            i += 1
+        values[key] = value
+
+    def get(short: bytes, full: bytes) -> bytes | None:
+        return values.get(short, values.get(full))
+
+    if get(b"/F", b"/Filter") is not None:
+        return None
+    if get(b"/IM", b"/ImageMask") == b"true":
+        components, bits = 1, b"1"
+    else:
+        components = _COMPONENTS.get(get(b"/CS", b"/ColorSpace"))
+        bits = get(b"/BPC", b"/BitsPerComponent")
+    width, height = get(b"/W", b"/Width"), get(b"/H", b"/Height")
+    if components is None or not all(v and v.isdigit() for v in (width, height, bits)):
+        return None
+    return int(height) * -(-int(width) * components * int(bits) // 8)
 
 
 def _opaque_end(data: bytes, at: int) -> int:
@@ -54,8 +93,18 @@ def _opaque_end(data: bytes, at: int) -> int:
     if kind == b"%":
         m = _LINE_END.search(data, at)
         return len(data) if m is None else m.start()
-    m = _IMAGE_END.search(data, at + 3)
-    return len(data) if m is None else m.start()
+    # 内联图片的数据是任意字节，也可能碰巧有「 EI 」，能按参数算出长度就按长度跳。
+    # 压缩过的算不出来，只能像阅读器一样找第一个前后是空白的 EI
+    start = _IMAGE_DATA.search(data, at + 2)
+    if start is None:
+        return len(data)
+    size = _image_bytes(data[at + 2 : start.start()])
+    end = (
+        _IMAGE_END.match(data, start.end() + size)
+        if size is not None
+        else _IMAGE_GUESS.search(data, start.end())
+    )
+    return len(data) if end is None else end.end()
 
 
 def _code(data: bytes) -> list[tuple[bytes, bool]]:

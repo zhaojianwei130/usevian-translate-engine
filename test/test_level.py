@@ -108,12 +108,29 @@ def test_套了括号的字符串里像指令的字也不动(tmp_path, words):
         assert _angles(f) == [0]
 
 
-def test_注释和内联图片里像指令的字不动():
-    streams = [
-        b"% 1 0.02 0 1 5 5 Tm\n",
-        b"BI /W 1 /H 1 /CS /G /BPC 8 ID (1 0.02 0 1 5 5 Tm EI\n",
-    ]
+SLANTED = b"BT " + ONE.encode() + b" 50 150 Tm ET\n"
+
+
+def test_注释里像指令的字不动():
+    streams = [b"% 1 0.02 0 1 5 5 Tm\n"]
     assert level._level(streams, 0.0, []) == streams
+
+
+def test_内联图片的数据按长度跳过_里面碰巧有_EI_也不算结束():
+    data = b"( EI 1 0.02 0 1 5 5 Tm )"  # 24 个像素的灰度图，字节恰好是这些
+    image = b"BI /W %d /H 1 /BPC 8 /CS /G ID " % len(data) + data + b" EI\n"
+    [out] = level._level([image + SLANTED], 0.0, [])
+    assert out.startswith(image)
+    # 图片后面真正的指令照样摆平
+    assert out[len(image) :] != SLANTED
+
+
+def test_压缩过的内联图片找第一个_EI_结束():
+    # 压缩过的数据长度要解码才知道，只能像阅读器那样找 EI
+    image = b"BI /W 24 /H 1 /BPC 8 /CS /G /F /AHx ID 28 45 49 20 31 20 30 2E 30 32> EI\n"
+    [out] = level._level([image + SLANTED], 0.0, [])
+    assert out.startswith(image)
+    assert out[len(image) :] != SLANTED
 
 
 @pytest.mark.parametrize(
