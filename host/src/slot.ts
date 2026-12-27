@@ -242,8 +242,9 @@ export class EngineSlot {
       delay = await this.advance(state);
       state.attempts = 0;
     } catch {
-      // 异常里可能带地址或文件内容，不记录
-      delay = this.retry(state);
+      // 异常里可能带地址或文件内容，不记录。请求是因为到了作业时限被掐断的，报超时而不是再重试
+      const timedOut = state.step !== "report" && state.step !== "clean" && this.overdue(state);
+      delay = timedOut ? this.fail(state, "timeout", "作业超过时限") : this.retry(state);
     }
     if (before === "clean" && state.attempts === 0) return this.release(state);
     if (state.step !== before) {

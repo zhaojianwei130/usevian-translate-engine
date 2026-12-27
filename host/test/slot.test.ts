@@ -356,6 +356,24 @@ group("执行", () => {
     expectClean();
   });
 
+  test("最后一次重试的查询被时限掐断：报 timeout，不报 internal", async () => {
+    world.give({ ...makeJob("probe"), timeout_ms: 60_000 }, [{ state: "running" }]);
+    const { container } = world.slot();
+    let polls = 0;
+    container.intercept = (key) => {
+      if (key !== "GET /jobs/job_1" || !container.body) return;
+      polls += 1;
+      // 前五次连不上，第六次等到了作业时限才被掐断
+      if (polls === 6) vi.setSystemTime(startAt + 61_000);
+      fail();
+    };
+    await world.deliver();
+    await world.slot().finish();
+    expect(polls).toBe(6);
+    expect(world.final.body).toMatchObject({ code: "timeout", retryable: true });
+    expectClean();
+  });
+
   test("容器中途退出：报 internal", async () => {
     world.give(makeJob("probe"), [{ state: "running" }]);
     await world.deliver();
