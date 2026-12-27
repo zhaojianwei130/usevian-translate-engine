@@ -313,6 +313,128 @@ group("执行", () => {
     expectClean();
   });
 
+  test("超时：先停掉容器里的作业，再发失败回调", async () => {
+    world.give({ ...makeJob("probe"), timeout_ms: 60_000 }, [
+      { state: "running", done: 0, total: 3 },
+    ]);
+    const { container } = world.slot();
+    let running: unknown = "没有发失败回调";
+    world.intercept = (key) => {
+      if (key.endsWith("/failed")) running = container.body;
+    };
+    await world.deliver();
+    await world.slot().finish();
+    expect(world.final.body.code).toBe("timeout");
+    // 结果回调可能要重试几分钟，作业进程不能等到 clean 才停
+    expect(running).toBeUndefined();
+    expectClean();
+  });
+
+  test("开始执行前的进度回调拖过了时限：不再交给容器，报 timeout", async () => {
+    world.give({ ...makeJob("probe"), timeout_ms: 60_000 });
+    world.intercept = (key) => {
+      if (key.endsWith("/progress") && world.callbacks.at(-1)!.body.stage === "process") {
+        vi.setSystemTime(startAt + 61_000);
+      }
+    };
+    await world.deliver();
+    await world.slot().finish();
+    expect(world.final.body).toMatchObject({ code: "timeout", retryable: true });
+    expect(world.slot().container.requests).not.toContain("POST /jobs/job_1");
+    expectClean();
+  });
+
+  test("查询回来时已过时限：容器说做完了也报 timeout", async () => {
+    world.give({ ...makeJob("probe"), timeout_ms: 60_000 });
+    const { container } = world.slot();
+    container.intercept = (key) => {
+      if (key === "GET /jobs/job_1" && container.body) vi.setSystemTime(startAt + 61_000);
+    };
+    await world.deliver();
+    await world.slot().finish();
+    expect(world.final.body).toMatchObject({ code: "timeout", retryable: true });
+    expectClean();
+  });
+
+  test("查询响应头及时到达但读完结果已过期，不能报完成", async () => {
+    world.give({ ...makeJob("probe"), timeout_ms: 60_000 });
+    await world.deliver();
+    await world.slot().until("poll");
+    world.slot().container.intercept = (key) => {
+      if (key !== "GET /jobs/job_1") return;
+      const response = Response.json(containerDone("probe"));
+      const read = response.json.bind(response);
+      response.json = async () => {
+        vi.setSystemTime(startAt + 60_000);
+        return read();
+      };
+      return response;
+    };
+    await world.slot().finish();
+    expect(world.final.body.code).toBe("timeout");
+    expectClean();
+  });
+
+  test("最后一份产物传完时过期，不能报完成", async () => {
+    world.give({ ...makeJob("extract"), timeout_ms: 60_000 });
+    world.intercept = (key) => {
+      if (key === "PUT /out/segments") vi.setSystemTime(startAt + 60_000);
+    };
+    await world.deliver();
+    await world.slot().finish();
+    expect(world.final.body.code).toBe("timeout");
+    expectClean();
+  });
+
+  test.each(["download", "upload"])("%s 进度回调超时就不再开始下一步", async (stage) => {
+    world.give({ ...makeJob("extract"), timeout_ms: 60_000 });
+    world.intercept = (key) => {
+      if (key.endsWith("/progress") && world.callbacks.at(-1)!.body.stage === stage) {
+        vi.setSystemTime(startAt + 60_000);
+      }
+    };
+    await world.deliver();
+    await world.slot().finish();
+    expect(world.final.body.code).toBe("timeout");
+    if (stage === "download") expect(world.slot().container.starts).toHaveLength(0);
+    expect(world.slot().container.requests).not.toContain("GET /jobs/job_1/output/segments");
+    expectClean();
+  });
+
+  test("不足一分钟时进度请求和容器里的计时也受领取截止时间限制", async () => {
+    world.give({ ...makeJob("probe"), timeout_ms: 60_000 });
+    await world.deliver();
+    await world.slot().until("execute");
+    vi.setSystemTime(startAt + 59_000);
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const { container } = world.slot();
+    const port = container.getTcpPort(8080);
+    vi.spyOn(container, "getTcpPort").mockReturnValue(port);
+    const post = vi.spyOn(port, "fetch");
+    await world.slot().tick();
+    expect(timeout.mock.calls.every(([ms]) => ms <= 1_000)).toBe(true);
+    const headers = new Headers(post.mock.calls[0]![1]?.headers);
+    expect(headers.get("x-job-deadline-ms")).toBe(String(startAt + 60_000));
+  });
+
+  test("最后一次重试的查询被时限掐断：报 timeout，不报 internal", async () => {
+    world.give({ ...makeJob("probe"), timeout_ms: 60_000 }, [{ state: "running" }]);
+    const { container } = world.slot();
+    let polls = 0;
+    container.intercept = (key) => {
+      if (key !== "GET /jobs/job_1" || !container.body) return;
+      polls += 1;
+      // 前五次连不上，第六次等到了作业时限才被掐断
+      if (polls === 6) vi.setSystemTime(startAt + 61_000);
+      fail();
+    };
+    await world.deliver();
+    await world.slot().finish();
+    expect(polls).toBe(6);
+    expect(world.final.body).toMatchObject({ code: "timeout", retryable: true });
+    expectClean();
+  });
+
   test("容器中途退出：报 internal", async () => {
     world.give(makeJob("probe"), [{ state: "running" }]);
     await world.deliver();

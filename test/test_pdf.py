@@ -91,6 +91,64 @@ def test_底图上面有看得见的文字_是普通页(make_pdf, tmp_path):
     assert (r["scanned_pages"], r["layered_pages"]) == (0, 0)
 
 
+def test_图在另一半_先写的字没被盖住_是普通页(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "side.pdf"
+    with pymupdf.open() as d:
+        for left in (0, 0.4):
+            page = d.new_page()
+            w, h = page.rect.width, page.rect.height
+            picture = pymupdf.Rect(w * left, 0, w, h)
+            # 左边一栏字先写，随后画一张占大半页的图
+            for k in range(8):
+                page.insert_text((20, 100 + 20 * k), "Left column text", fontsize=10)
+            page.insert_image(picture, pixmap=pix, keep_proportion=False, overlay=True)
+        d.save(out)
+    r = probe(out)
+    # 第一页的图盖住了字，第二页的图在右边
+    assert r["layered_pages"] == 1
+
+
+def test_几张图拼成的扫描页_压在下面的字也算看不见(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "tiles.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page()
+        w, h = page.rect.width, page.rect.height
+        page.insert_text((72, h * 0.8), LINE)  # 在下面那张图的位置
+        page.insert_image(pymupdf.Rect(0, 0, w, h * 0.6), pixmap=pix, keep_proportion=False)
+        page.insert_image(pymupdf.Rect(0, h * 0.6, w, h), pixmap=pix, keep_proportion=False)
+        d.save(out)
+    assert probe(out)["layered_pages"] == 1
+
+
+def test_字上面叠了透明的标志_仍是普通页(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    logo = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 20, 4), True)
+    logo.clear_with(0)  # 全透明
+    out = tmp_path / "logo.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page()
+        page.insert_image(page.rect, pixmap=pix)
+        page.insert_text((72, 100), LINE)
+        page.insert_image(pymupdf.Rect(60, 80, 400, 110), pixmap=logo, overlay=True)
+        d.save(out)
+    assert probe(out)["layered_pages"] == 0
+
+
+def test_裁剪框外的字不算看得见(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "cropped.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page(width=1200, height=792)
+        page.insert_text((50, 100), LINE)  # 裁掉的左半边
+        page.insert_text((650, 100), LINE)  # 留下的右半边，随后被图盖住
+        page.insert_image(pymupdf.Rect(600, 0, 1200, 792), pixmap=pix, overlay=True)
+        page.set_cropbox(pymupdf.Rect(600, 0, 1200, 792))
+        d.save(out)
+    assert probe(out)["layered_pages"] == 1
+
+
 @pytest.mark.parametrize(
     ("creator", "producer", "want"),
     [
@@ -226,3 +284,184 @@ def test_双语拼页_左右等高对齐_裁掉的内容不露出来(tmp_path, f
         assert a.y0 == pytest.approx(b.y0, abs=0.1)
         assert max(d[0].get_pixmap(clip=(0, 0, 1000, 60)).samples) == 255
         assert min(d[0].get_pixmap(clip=(0, 0, 1000, 60)).samples) == 255
+
+
+def test_横长页面旋转后仍按未旋转的图片坐标判断遮挡(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "rotated.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=900, height=300)
+        page.insert_text((450, 100), LINE)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.set_rotation(90)
+        doc.save(out)
+    assert probe(out)["layered_pages"] == 1
+
+
+def test_不相交的小图只按文字行筛选一次():
+    from types import SimpleNamespace
+    from translate_engine.pdf import has_hidden_layer
+
+    comparisons = 0
+
+    class Edge(float):
+        def __le__(self, x):
+            nonlocal comparisons
+            comparisons += 1
+            return super().__le__(x)
+
+    # 一大块文字压在最后的底图下，旁边的小图不该和每个字分别比较。
+    rect = pymupdf.Rect(0, 0, 600, 800)
+    images = [("fill-image", (Edge(500), 0, 510, 10))] * 100 + [("fill-image", tuple(rect))]
+    span = {
+        "seqno": 0,
+        "type": 0,
+        "bbox": (0, 0, 400, 10),
+        "chars": [(65, 0, 0, (x, 0, x + 4, 10)) for x in range(0, 400, 4)],
+    }
+    page = SimpleNamespace(
+        rect=rect,
+        derotation_matrix=pymupdf.Identity,
+        get_bboxlog=lambda: [("fill-text", span["bbox"]), *images],
+        get_image_info=lambda: [{} for _ in images],
+        get_texttrace=lambda: [span],
+    )
+    assert has_hidden_layer(page, 100)
+    assert comparisons < 500
+
+
+@pytest.mark.parametrize(
+    "clip,hidden",
+    [
+        (b"320 0 60 200 re W n", False),
+        (b"0 0 300 200 re W n", True),
+        (b"0 0 400 200 re 0 70 300 60 re W* n", False),
+    ],
+)
+def test_底图上方的小图只有裁剪后仍盖住正文才算遮挡(make_pdf, tmp_path, clip, hidden):
+    pix = _picture(make_pdf)
+    out = tmp_path / "clip.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=200)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((50, 100), LINE)
+        page.insert_image((20, 70, 380, 130), pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        doc.update_stream(ref, b"q " + clip + b" " + doc.xref_stream(ref) + b" Q")
+        doc.save(out)
+    assert probe(out)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("rotation", [90, 180, 270])
+@pytest.mark.parametrize("left,hidden", [(380, False), (180, True)])
+def test_旋转且缩放的页面按实际裁剪范围判断遮挡(make_pdf, tmp_path, rotation, left, hidden):
+    pix = _picture(make_pdf)
+    out = tmp_path / "scaled.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=200)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((200, 150), LINE)
+        page.insert_image((180, 120, 400, 180), pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        clip = b"q %d 0 %d 200 re W n " % (left, 400 - left)
+        doc.update_stream(ref, clip + doc.xref_stream(ref) + b" Q")
+        page.set_rotation(rotation)
+        doc.xref_set_key(page.xref, "UserUnit", "2")
+        doc.save(out)
+    assert probe(out)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("hole", [False, True])
+def test_整页图自己的不透明蒙版不影响遮挡判断但外层裁剪仍生效(tmp_path, hole):
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 4, True)
+    path = tmp_path / "mask.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_text((50, 100), LINE)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        if hole:
+            ref = page.get_contents()[-1]
+            clip = b"q 0 0 400 300 re 0 170 300 60 re W* n "
+            doc.update_stream(ref, clip + doc.xref_stream(ref) + b" Q")
+        doc.save(path)
+    with pymupdf.open(path) as doc:
+        assert doc[0].get_image_info()[0]["has-mask"]
+        assert (min(doc[0].get_pixmap().samples) < 255) == hole
+    assert probe(path)["layered_pages"] == int(not hole)
+
+
+@pytest.mark.parametrize("matrix,hidden", [
+    (b"240 240 -10 10 30 20", False),
+    (b"240 0 25 30 20 220", True),
+])
+def test_斜图只在真正绘制的区域遮挡正文(tmp_path, matrix, hidden):
+    path = tmp_path / "diagonal.pdf"
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 3, False)
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((50, 60), LINE, fontsize=9)
+        before = page.get_pixmap().samples
+        page.insert_image(page.rect, pixmap=pix)
+        ref = page.get_contents()[-1]
+        name = page.get_images()[-1][7].encode()
+        doc.update_stream(ref, b"q " + matrix + b" cm /" + name + b" Do Q")
+        assert (before != page.get_pixmap().samples) == hidden
+        doc.save(path)
+    assert probe(path)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("clip,hidden", [
+    (b"1 .02 -.02 1 0 0 cm 0 0 400 300 re W n", True),
+    # 窄斜条的外接框包含正文，但斜条本身在正文下方。恢复坐标后整页图仍受斜条裁剪。
+    (b"1 1 -1 1 0 0 cm 0 0 260 10 re W n .5 -.5 .5 .5 0 0 cm", False),
+])
+def test_旋转后的矩形裁剪按实际区域判断遮挡(tmp_path, clip, hidden):
+    path = tmp_path / "clip-rotated.pdf"
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 3, False)
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_text((50, 60), LINE, fontsize=9)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        doc.update_stream(ref, b"q " + clip + doc.xref_stream(ref) + b" Q")
+        doc.save(path)
+    with pymupdf.open(path) as doc:
+        assert (min(doc[0].get_pixmap().samples) == 255) == hidden
+    assert probe(path)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("state,form,hidden", [
+    ("/BM /Multiply", False, False),
+    ("/ca 0.5", True, False),
+    ("/BM /Normal", True, True),
+])
+def test_小图遮挡要看混合模式和外层透明组(tmp_path, state, form, hidden):
+    path = tmp_path / "group.pdf"
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 3, False)
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((50, 100), LINE)
+        before = page.get_pixmap().samples
+        page.insert_image((20, 70, 380, 130), pixmap=pix, keep_proportion=False)
+        ref = page.get_contents()[-1]
+        contents = doc.xref_stream(ref)
+        resources = int(doc.xref_get_key(page.xref, "Resources")[1].split()[0])
+        doc.xref_set_key(resources, "ExtGState", f"<< /Overlay << {state} >> >>")
+        if form:
+            # 只有外层透明组带透明度，组内白图本身完全不透明。
+            group = doc.get_new_xref()
+            doc.update_object(group, "<< /Type /XObject /Subtype /Form /BBox [0 0 400 300] "
+                              "/Group << /S /Transparency /I true >> >>")
+            doc.update_stream(group, contents)
+            doc.xref_set_key(resources, "XObject/Group", f"{group} 0 R")
+            contents = b"/Group Do"
+        doc.update_stream(ref, b"q /Overlay gs " + contents + b" Q")
+        doc.save(path)
+    with pymupdf.open(path) as doc:
+        after = doc[0].get_pixmap().samples
+        assert (min(after) == 255) == hidden
+        if state == "/BM /Multiply":
+            assert after == before
+    assert probe(path)["layered_pages"] == int(hidden)

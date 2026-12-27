@@ -29,21 +29,25 @@ export async function callback(
   to: { tenant_id: string; token: string },
   event: CallbackEvent,
   payload: unknown,
+  deadline = Infinity,
 ): Promise<number> {
   if (validate(event, payload)) throw new Error("回调不合契约");
   const url = `${tenantBase(env, to.tenant_id)}/${event}`;
   const body = JSON.stringify(payload);
   const timestamp = String(Date.now());
+  const signature = await sign(to.token, timestamp, new URL(url).pathname, body);
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) throw new Error("作业超过时限");
   const response = await send(url, env, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       "x-translate-timestamp": timestamp,
-      "x-translate-signature": await sign(to.token, timestamp, new URL(url).pathname, body),
+      "x-translate-signature": signature,
     },
     body,
     // 进度只是顺带报告，不能为它停太久
-    signal: AbortSignal.timeout(event === "progress" ? 5_000 : 30_000),
+    signal: AbortSignal.timeout(event === "progress" ? Math.min(remaining, 5_000) : 30_000),
   });
   await response.body?.cancel();
   return response.status;

@@ -93,3 +93,82 @@ def test_没有译文的点线段不答复_单独来问再给原文():
     assert lookup.batch([source, source + "0"]) == [None, "Summary ...... 1"]
     assert lookup.single(source) == source
     assert lookup.unknown == 0
+
+
+SAME = "Check the seal ring every week and replace it when it is worn."
+
+
+def test_同文两段只有后一段被拒收_单独来问时还给后一段的译文():
+    # 后一段的译文长得多，上游按长度拒收它、单独再问；前一段已经收下了，不能把它的译文交出去
+    short, long = "每周检查密封圈，磨损了就更换。", "每周检查密封圈，磨损了就更换。" * 6
+    lookup = _Lookup("en", "zh-CN", [[("1", SAME), ("2", SAME)]], {"1": short, "2": long})
+    assert lookup.batch([SAME, SAME]) == [short, long]
+    assert lookup.single(SAME) == long
+    assert lookup.unknown == 0
+
+
+def test_同文在不同页_前一页收下_后一页被拒收():
+    short, same = "每周检查密封圈，磨损了就更换。", SAME
+    groups = [[("p1-1", SAME)], [("p2-1", SAME)]]
+    lookup = _Lookup("en", "zh-CN", groups, {"p1-1": short, "p2-1": same})
+    assert lookup.batch([SAME]) == [short]
+    # 后一页保留原文：上游当成没译、单独再问，答复原文
+    assert lookup.batch([SAME]) == [SAME]
+    assert lookup.single(SAME) == SAME
+    assert lookup.unknown == 0
+
+
+def test_编辑距离只算对角线附近_长段也很快():
+    from translate_engine.upstream import _distance
+
+    def naive(a, b):
+        row = list(range(len(b) + 1))
+        for i, x in enumerate(a, 1):
+            prev, row[0] = row[0], i
+            for j, y in enumerate(b, 1):
+                prev, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, prev + (x != y))
+        return min(row[-1], 5)
+
+    for a, b in [("", ""), ("abc", ""), ("kitten", "sitting"), ("abcdef", "badcfe"), ("甲乙", "乙甲丙")]:
+        assert _distance(a, b) == naive(a, b), (a, b)
+    long = "x" * 4000
+    assert _distance(long, long[:-1] + "y") == 1
+    assert _distance(long, "y" + long) == 1
+
+
+def test_同文不同译反复重试只逐段判断一次并保留先后顺序(monkeypatch):
+    from translate_engine import upstream
+
+    calls = []
+
+    def refused(source, answer):
+        calls.append(answer)
+        return answer.startswith("拒")
+
+    monkeypatch.setattr(upstream, "_refused", refused)
+    answers = ["收" + str(i) for i in range(30)] + ["拒" + str(i) for i in range(30)]
+    group = [(str(i), SAME) for i in range(len(answers))]
+    lookup = _Lookup("en", "zh-CN", [group], {str(i): a for i, a in enumerate(answers)})
+    assert lookup.batch([SAME] * 50) == answers[:50]
+    assert [lookup.single(SAME) for _ in range(20)] == answers[30:50]
+    assert lookup.batch([SAME] * 10) == answers[50:]
+    assert [lookup.single(SAME) for _ in range(10)] == answers[50:]
+    assert [lookup.single(SAME) for _ in range(30)] == answers[:30]
+    assert len(calls) <= len(answers)
+
+
+def test_同样答复不分词且用尽后能接收新批次(monkeypatch):
+    from translate_engine import upstream
+
+    def unexpected(*args):
+        raise AssertionError("相同答复不需要预测拒收")
+
+    monkeypatch.setattr(upstream, "_refused", unexpected)
+    group = [(str(i), SAME) for i in range(4)]
+    lookup = _Lookup("en", "zh-CN", [group], {str(i): "同译" for i in range(4)})
+    for _ in range(2):
+        assert lookup.batch([SAME, SAME]) == ["同译", "同译"]
+        assert [lookup.single(SAME), lookup.single(SAME)] == ["同译", "同译"]
+    assert lookup.unknown == 0
+    assert lookup.single(SAME) == SAME
+    assert lookup.unknown == 1

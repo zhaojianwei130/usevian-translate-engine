@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+import zlib
 from pathlib import Path
 
 import pymupdf
@@ -20,13 +21,135 @@ PAGE_MIN = 0.3
 LIMIT = 5.0
 
 _NUMBER = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
-# 字符串要整个跳过，里面可能碰巧有这些指令的字母
 _STEP = re.compile(
-    rb"\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>|(?<![\w./])(?:(?P<stack>[qQ])(?!\w)|"
+    rb"(?<![\w./])(?:(?P<stack>[qQ])(?!\w)|"
     + rb"\s+".join([rb"(" + _NUMBER + rb")"] * 6)
     + rb"\s+(?P<name>cm|Tm)\b)",
     re.S,
 )
+# 指令之外的几种内容：字符串、十六进制串、注释、内联图片。里面可能碰巧有像指令的字，要整段跳过
+# 「<<」「>>」是字典的括号，不是十六进制串
+# 指令前后可以是空白，也可以直接是分隔符；前面是「/」时是名字的一部分
+_BEFORE, _AFTER = rb"(?:^|(?<=[\s\])>}]))", rb"(?=[\s\[\]()<>{}/%]|$)"
+_LITERAL = rb"\(|(?<!<)<(?!<)|%"
+_OPAQUE = re.compile(_LITERAL + rb"|" + _BEFORE + rb"BI" + _AFTER)
+_PAREN = re.compile(rb"\\.|[()]", re.S)
+_LINE_END = re.compile(rb"[\r\n]")
+# ID 后面恰好跟一个空白，数据从它之后开始
+_IMAGE_DATA = re.compile(_LITERAL + rb"|" + _BEFORE + rb"ID[\x00\t\n\f\r ]")
+_IMAGE_END = re.compile(rb"\s*EI" + _AFTER)
+_IMAGE_TOKEN = re.compile(rb"/[^\s/\[\]()<>{}%]*|[-+]?\d+|true|false|\[|\]")
+_COMPONENTS = {
+    b"/G": 1, b"/DeviceGray": 1, b"/CalGray": 1,
+    b"/RGB": 3, b"/DeviceRGB": 3, b"/CalRGB": 3,
+    b"/CMYK": 4, b"/DeviceCMYK": 4,
+    b"/I": 1, b"/Indexed": 1,
+}
+
+
+def _image_format(params: bytes) -> int | bytes | None:
+    """返回未压缩图片的字节数，或最外层过滤器的名字。"""
+    tokens, values, i = _IMAGE_TOKEN.findall(params), {}, 0
+    while i + 1 < len(tokens):
+        key, value = tokens[i], tokens[i + 1]
+        i += 2
+        if value == b"[":
+            # 数组只认第一个元素：索引色写成 [/I /RGB 255 <…>]
+            value = tokens[i] if i < len(tokens) else b"]"
+            while i < len(tokens) and tokens[i] != b"]":
+                i += 1
+            i += 1
+        values[key] = value
+
+    def get(short: bytes, full: bytes) -> bytes | None:
+        return values.get(short, values.get(full))
+
+    if (codec := get(b"/F", b"/Filter")) is not None:
+        return codec
+    if get(b"/IM", b"/ImageMask") == b"true":
+        components, bits = 1, b"1"
+    else:
+        components = _COMPONENTS.get(get(b"/CS", b"/ColorSpace"))
+        bits = get(b"/BPC", b"/BitsPerComponent")
+    width, height = get(b"/W", b"/Width"), get(b"/H", b"/Height")
+    if components is None or not all(v and v.isdigit() for v in (width, height, bits)):
+        return None
+    return int(height) * -(-int(width) * components * int(bits) // 8)
+
+
+def _payload_end(data: bytes, begin: int, fmt: int | bytes | None) -> int | None:
+    if isinstance(fmt, int):
+        return begin + fmt
+    if fmt in (b"/AHx", b"/ASCIIHexDecode", b"/A85", b"/ASCII85Decode"):
+        marker = b">" if fmt in (b"/AHx", b"/ASCIIHexDecode") else b"~>"
+        pos = data.find(marker, begin)
+        return None if pos < 0 else pos + len(marker)
+    if fmt not in (b"/Fl", b"/FlateDecode"):
+        return None
+    # 压缩字节里也可能出现 EI。按块验证到校验和，不保留像素，解压超过 32 MiB 就放弃改写。
+    decoder = zlib.decompressobj()
+    pos, total = begin, 0
+    try:
+        while pos < len(data):
+            chunk = data[pos : pos + 65536]
+            total += len(decoder.decompress(chunk, 65536))
+            if total > 32 * 1024 * 1024:
+                return None
+            if decoder.eof:
+                return pos + len(chunk) - len(decoder.unused_data)
+            consumed = len(chunk) - len(decoder.unconsumed_tail)
+            if not consumed:
+                return None
+            pos += consumed
+    except zlib.error:
+        return None
+    return None
+
+
+def _opaque_end(data: bytes, at: int) -> int | None:
+    """返回非指令内容的终点。图片边界不明时返回 None，区别于恰好在流末结束。"""
+    kind = data[at : at + 1]
+    if kind == b"(":
+        # 字符串里成对的括号不用转义，可以套好几层，正则数不了层数
+        depth = 0
+        for m in _PAREN.finditer(data, at):
+            if m[0] == b"(":
+                depth += 1
+            elif m[0] == b")":
+                depth -= 1
+                if not depth:
+                    return m.end()
+        return len(data)
+    if kind == b"<":
+        end = data.find(b">", at)
+        return len(data) if end < 0 else end + 1
+    if kind == b"%":
+        m = _LINE_END.search(data, at)
+        return len(data) if m is None else m.start()
+    # 内联图片的数据是任意字节，也可能碰巧有「 EI 」，能按参数算出长度就按长度跳。
+    # 无法验证终点时保留流的剩余部分，不能让二进制数据进入指令替换。
+    # 参数里的注释和字符串既不能冒充 ID，也不能让里面的参数名干扰长度计算。
+    pos = at + 2
+    params = []
+    while start := _IMAGE_DATA.search(data, pos):
+        params.append(data[pos : start.start()])
+        if start[0].startswith(b"ID"):
+            break
+        pos = _opaque_end(data, start.start())
+        if pos is None:
+            return None
+    else:
+        return None
+    fmt = _image_format(b" ".join(params))
+    # ID 后面按规定是一个空白，有的软件写成 CRLF 两个字节：两种都试，后面接得上 EI 的才对
+    begins = [start.end()]
+    if data[start.end() - 1 : start.end() + 1] == b"\r\n":
+        begins.append(start.end() + 1)
+    for begin in begins:
+        pos = _payload_end(data, begin, fmt)
+        if pos is not None and (end := _IMAGE_END.match(data, pos)):
+            return end.end()
+    return None
 
 
 def _lines(page: pymupdf.Page) -> list[tuple[float, int, pymupdf.Point, float]]:
@@ -91,7 +214,23 @@ def _level(streams: list[bytes], skew: float, lines) -> list[bytes]:
         flat = pymupdf.Matrix(width * cos, width * sin, -height * sin, height * cos, e, f)
         return b" ".join(b"%.8f" % v for v in flat * ~outer) + b" Tm"
 
-    return [_STEP.sub(fix, data) for data in streams]
+    result = streams.copy()
+    for i, data in enumerate(streams):
+        parts, at = [], 0
+        while m := _OPAQUE.search(data, at):
+            start = m.start()
+            parts.append(_STEP.sub(fix, data[at:start]))
+            end = _opaque_end(data, start)
+            if end is None:
+                # 未读到的指令可能恢复或改变坐标系，后续流也不能再用当前矩阵。
+                parts.append(data[start:])
+                result[i] = b"".join(parts)
+                return result
+            parts.append(data[start:end])
+            at = end
+        parts.append(_STEP.sub(fix, data[at:]))
+        result[i] = b"".join(parts)
+    return result
 
 
 def straighten(path: Path) -> dict[int, float]:
@@ -109,8 +248,9 @@ def straighten(path: Path) -> dict[int, float]:
                 skew = 0.0
             xrefs = page.get_contents()
             old = [doc.xref_stream(xref) for xref in xrefs]
-            for xref, data in zip(xrefs, _level(old, skew, lines), strict=True):
-                doc.update_stream(xref, data)
+            for xref, before, after in zip(xrefs, old, _level(old, skew, lines), strict=True):
+                if after != before:
+                    doc.update_stream(xref, after)
             if skew:
                 _turn(doc, page, skew)
             changed[page.number] = skew

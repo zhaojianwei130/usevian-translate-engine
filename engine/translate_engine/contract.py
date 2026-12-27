@@ -124,6 +124,9 @@ def read_segments(data: dict, digest: str) -> tuple[list[Segment], list[tuple[in
         x0 >= x1 or y0 >= y1 for x0, y0, x1, y1 in (p["box"] for p in data["pages"])
     ):
         raise EngineError("invalid_job", "段清单的页面信息不对")
+    # 块号由次序决定。页范围由 worker 按页数核对，块号要在这里查：重号、倒序时页范围仍可能对得上
+    if [c["index"] for c in data["chunks"]] != list(range(len(data["chunks"]))):
+        raise EngineError("invalid_job", "段清单的块号不对")
     chunks = [(c["first_page"], c["last_page"]) for c in data["chunks"]]
     chunk_of = {p: n for n, (a, b) in enumerate(chunks) for p in range(a, b + 1)}
     segments: list[Segment] = []

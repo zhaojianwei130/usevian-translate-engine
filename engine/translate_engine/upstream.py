@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 import threading
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -123,6 +123,43 @@ class _Collector(BaseTranslator):
         return "</style>"
 
 
+_Given = tuple[str, str, str | None]
+
+
+class _Retries:
+    """同文的重试只给原文。按交付顺序优先取被拒收的段，找不到时回退到最早的一段。"""
+
+    def __init__(self, items: list[_Given]):
+        self.pending = deque(items)
+        self.accepted: deque[_Given] = deque()
+        self.counts = Counter(answer for _, _, answer in items)
+
+    def __bool__(self):
+        return bool(self.counts)
+
+    def append(self, item: _Given):
+        self.pending.append(item)
+        self.counts[item[2]] += 1
+
+    def take(self) -> str:
+        # 答复相同不必分词。不同才向前查，每段最多判断一次，已收下的仍保留给回退用。
+        if len(self.counts) > 1:
+            while self.pending:
+                item = self.pending.popleft()
+                if _refused(item[1], item[2]):
+                    break
+                self.accepted.append(item)
+            else:
+                item = self.accepted.popleft()
+        else:
+            item = (self.accepted or self.pending).popleft()
+        i, _, answer = item
+        self.counts[answer] -= 1
+        if not self.counts[answer]:
+            del self.counts[answer]
+        return i
+
+
 class _Lookup(_Collector):
     """第二遍：按位置取译文。groups 是第一遍得到的各组段（编号、原文），组内次序不变。"""
 
@@ -131,8 +168,8 @@ class _Lookup(_Collector):
         self.groups = groups
         self.translations = translations
         self.used: set[str] = set()
-        # 上游拒收一条译文后会单独再问一次，只给原文。记下交过的段，重试时还给同一条译文。
-        self.given: dict[str, list[str]] = defaultdict(list)
+        # 上游拒收一条译文后会单独再问一次，只给原文。记下交过的段和答复，重试时还给同一条译文。
+        self.given: dict[str, list[_Given] | _Retries] = defaultdict(list)
         self.unknown = 0
 
     def batch(self, sources):
@@ -155,9 +192,10 @@ class _Lookup(_Collector):
 
     def _take(self, part: list[tuple[str, str]]) -> list[str | None]:
         self.used.update(i for i, _ in part)
-        for i, s in part:
-            self.given[s.strip()].append(i)
-        return [self._answer(i, s) for i, s in part]
+        answers = [self._answer(i, s) for i, s in part]
+        for (i, s), answer in zip(part, answers, strict=True):
+            self.given[s.strip()].append((i, s, answer))
+        return answers
 
     def _answer(self, i: str, source: str) -> str | None:
         text = self.translations.get(i, source)
@@ -167,12 +205,73 @@ class _Lookup(_Collector):
         return None if _LEADER.search(source) else source
 
     def single(self, source):
-        ids = self.given.get(source.strip())
-        if not ids:
+        key = source.strip()
+        waiting = self.given.get(key)
+        if not waiting:
             self.unknown += 1
             return source
-        text = self.translations.get(ids.pop(0), source)
+        # 多数段没有重试，第一次单独来问才建队列。
+        if isinstance(waiting, list):
+            waiting = self.given[key] = _Retries(waiting)
+        text = self.translations.get(waiting.take(), source)
         return source if text == source else shorten_leaders(text)
+
+
+_tokens = None
+
+
+def _refused(source: str, answer: str | None) -> bool:
+    """上游会不会拒收这条答复、改为单独再问。照上游 interpret_response 的判断，它不受同文回退开关影响。"""
+    global _tokens
+    if answer is None:
+        return True
+    if _tokens is None:
+        import tiktoken  # 上游的依赖，编码表随资源一起打进镜像
+
+        _tokens = tiktoken.encoding_for_model("gpt-4o")
+    out, src = _collapse(answer), _collapse(source)
+    n_in, n_out = len(_tokens.encode_ordinary(src)), len(_tokens.encode_ordinary(out))
+    if src == out and n_in > 10:
+        return True
+    if n_in == 0 or not 0.3 < n_out / n_in < 3:
+        return True
+    return n_in > 20 and _distance(source, out) <= 4
+
+
+def _collapse(text: str) -> str:
+    """上游比较前把 20 个以上连着的点和空格换成一个点。"""
+    return _LEADER.sub(".", text)
+
+
+def _distance(a: str, b: str, limit: int = 4) -> int:
+    """按字符算的编辑距离，超过 limit 就返回 limit + 1。
+
+    相同的头尾先去掉；只算对角线两侧 limit 格以内，长段也只要线性的时间。
+    """
+    big = limit + 1
+    n = 0
+    while n < min(len(a), len(b)) and a[n] == b[n]:
+        n += 1
+    a, b = a[n:], b[n:]
+    n = 0
+    while n < min(len(a), len(b)) and a[-1 - n] == b[-1 - n]:
+        n += 1
+    a, b = a[: len(a) - n], b[: len(b) - n]
+    if abs(len(a) - len(b)) > limit:
+        return big
+    prev = {j: j for j in range(min(len(b), limit) + 1)}
+    for i in range(1, len(a) + 1):
+        cur = {0: i} if i <= limit else {}
+        for j in range(max(1, i - limit), min(len(b), i + limit) + 1):
+            cur[j] = min(
+                prev.get(j, big) + 1,
+                cur.get(j - 1, big) + 1,
+                prev.get(j - 1, big) + (a[i - 1] != b[j - 1]),
+            )
+        if min(cur.values(), default=big) > limit:
+            return big
+        prev = cur
+    return min(prev.get(len(b), big), big)
 
 
 class RawParagraph:

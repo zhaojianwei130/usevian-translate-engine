@@ -1,7 +1,7 @@
 import pymupdf
 import pytest
 
-from translate_engine.covers import tighten
+from translate_engine.covers import _rows, tighten
 
 # 页高 200：上面一段原文，右边是填写横线；下面一段深色底
 WIDE, TEXT = (20, 100, 180, 190), (20, 160, 60, 175)
@@ -73,3 +73,14 @@ def test_里面没有原文的色块不动(scan, source):
     before = scan.read_bytes()
     assert tighten(scan, source, [[(0, 0, 50, 50)]]) == 0
     assert scan.read_bytes() == before
+
+
+def test_同一行隔得远的两段字不合成一块_中间的印章留着():
+    left, right = pymupdf.Rect(20, 100, 60, 112), pymupdf.Rect(140, 100, 180, 112)
+    assert _rows([left, right]) == [left, right]
+    # 右边那段稍高一点会先排到前面，左右颠倒了也不能合
+    higher = pymupdf.Rect(140, 100.25, 180, 112.25)
+    assert _rows([left, higher]) == [higher, left]
+    # 逐字排的相邻字照样合成一行
+    a, b = pymupdf.Rect(20, 100, 32, 112), pymupdf.Rect(33, 100, 45, 112)
+    assert _rows([a, b]) == [a | b]

@@ -9,11 +9,13 @@ from collections.abc import Callable
 from pathlib import Path
 
 from . import level, upstream
-from .contract import clean, signature
+from .contract import MAX_JSON_BYTES, MAX_SEGMENTS, clean, signature
 from .model import EngineError, Region, Segment
 from .pdf import chunk_ranges, open_pdf, write_chunk
 
 Progress = Callable[[int, int], None]
+# segments.schema.json 的 objects 数量上限与段数分别计算。
+MAX_OBJECTS = 50_000
 
 
 def _skip_reason(p: upstream.RawParagraph) -> str:
@@ -81,7 +83,7 @@ def extract(
     segments: list[Segment] = []
     regions: list[Region] = []
     skews: dict[int, float] = {}
-    flows = 0
+    flows = source_bytes = 0
     for n, (first, last) in enumerate(chunks):
         d = work / f"extract-{n}"
         d.mkdir(parents=True)
@@ -99,6 +101,17 @@ def extract(
             ocr_mode=parse["ocr_mode"],
         )
         mine, areas = read_chunk(result, n, first)
+        shutil.rmtree(d)  # 上游产物已经读完，清单超限提前退出时也要清掉
+        # 超出清单的硬上限就停，避免先做坐标换算再把整块加入累计结果。
+        if len(segments) + len(mine) > MAX_SEGMENTS:
+            raise EngineError("too_large", f"超过 {MAX_SEGMENTS} 段")
+        if len(regions) + len(areas) > MAX_OBJECTS:
+            raise EngineError("too_large", f"超过 {MAX_OBJECTS} 个对象")
+        # UTF-8 原文字节数是最终 JSON 大小的下界，转义和其它字段仍由写文件时精确检查。
+        for segment in mine:
+            source_bytes += len(segment.source.encode("utf-8"))
+            if source_bytes > MAX_JSON_BYTES:
+                raise EngineError("too_large", "段清单超过 16 MiB")
         for item in [*mine, *areas]:
             if item.page in turned:
                 item.bbox = turned[item.page].back(item.bbox)
@@ -108,7 +121,6 @@ def extract(
         flows = max([flows, *(s.flow for s in mine if s.flow)])
         segments += mine
         regions += areas
-        shutil.rmtree(d)  # 中间文件用完即删，长文件才不会占满磁盘
         if on_progress:
             on_progress(last, total)
     return segments, regions, chunks, skews

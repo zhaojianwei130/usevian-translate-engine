@@ -37,9 +37,9 @@ def call(tmp_path, monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    def send(method, path, body=None):
+    def send(method, path, body=None, headers=None):
         c = http.client.HTTPConnection(*server.server_address, timeout=30)
-        c.request(method, path, json.dumps(body) if isinstance(body, dict) else body)
+        c.request(method, path, json.dumps(body) if isinstance(body, dict) else body, headers or {})
         r = c.getresponse()
         data = r.read()
         c.close()
@@ -86,6 +86,51 @@ def test_超时停止作业并可重试(call):
     s = wait(call, "a")
     assert (s["code"], s["retryable"]) == ("timeout", True)
     assert not call.jobs.busy()
+
+
+def test_没人查询也到点停止作业(call, tmp_path):
+    # 宿主卡在发结果回调时不会来查询，作业进程不能因此一直跑下去
+    call("PUT", "/jobs/a/input/pdf", b"abc")
+    call("POST", "/jobs/a", {"sleep": 60, "timeout_ms": 200})
+    # 不能用 GET 查：那会顺带检查时限。直接等结果文件；定时器先杀进程再写，进程停了文件未必已在
+    path = tmp_path / "work" / "a" / "result.json"
+    end = time.time() + 10
+    while not path.exists() and time.time() < end:
+        time.sleep(0.05)
+    assert not call.jobs.busy()
+    result = json.loads(path.read_text("utf-8"))
+    assert (result["code"], result["retryable"]) == ("timeout", True)
+
+
+def test_剩余时间短于契约下限时容器也能自己停(call):
+    call("PUT", "/jobs/a/input/pdf", b"abc")
+    headers = {"x-job-deadline-ms": str(int(time.time() * 1000) + 500)}
+    assert call("POST", "/jobs/a", {"sleep": 60, "timeout_ms": 60_000}, headers)[0] == 202
+    assert call.jobs.deadline <= time.monotonic() + 1
+    call.jobs.process.wait(timeout=10)
+    assert call("GET", "/jobs/a")[1]["code"] == "timeout"
+
+
+def test_请求送到容器时已经超时就不启动进程(call):
+    call("PUT", "/jobs/a/input/pdf", b"abc")
+    assert call("POST", "/jobs/a", {"timeout_ms": 60_000}, {"x-job-deadline-ms": "1"})[0] == 408
+    assert call.jobs.process is None
+
+
+def test_删除作业后定时线程也要退出(call, monkeypatch):
+    timers = []
+    real = threading.Timer
+
+    def timer(*args, **kwargs):
+        timers.append(real(*args, **kwargs))
+        return timers[-1]
+
+    monkeypatch.setattr(srv.threading, "Timer", timer)
+    call("PUT", "/jobs/a/input/pdf", b"abc")
+    call("POST", "/jobs/a", {"sleep": 60})
+    call("DELETE", "/jobs/a")
+    timers[0].join(timeout=1)
+    assert not timers[0].is_alive()
 
 
 def test_作业进程崩溃不影响服务(call):

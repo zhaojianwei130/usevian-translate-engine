@@ -1,7 +1,9 @@
 """用契约自带的 PDF 核对引擎：探测结果、页面框、文字位置、段清单。"""
 
 import json
+import os
 from collections import Counter
+from pathlib import Path
 
 import pytest
 from jobs import fake, load, run_job
@@ -57,9 +59,22 @@ def test_解析与回填(f, tmp_path):
         if "inside" in t:
             (x0, y0, x1, y1), (a, b, c, d) = found[0]["bbox"], t["inside"]
             assert a <= x0 and b <= y0 and x1 <= c and y1 <= d
+    got = summary(data)
+    # 契约维护方据此生成新版本的回归基线：设了这个目录，就把本版的结果写进去
+    if folder := os.environ.get("ENGINE_BASELINE_DIR"):
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        (Path(folder) / f"{f['file']}.json").write_text(
+            json.dumps(got, ensure_ascii=False, indent=2), "utf-8"
+        )
     if f["engine"] and f["engine"]["engine_version"] == ENGINE_VERSION:
-        assert summary(data) == f["engine"]
+        assert got == f["engine"]
     items = {s["id"]: fake(s, n) for n, s in enumerate(data["segments"]) if not s["skip"]}
     _, out = run_job(tmp_path, DIR / f["file"], "render", segments=data, items=items)
     status = Counter(i["status"] for i in load(out / "layout.json")["items"])
     assert status["translated"] == len(items) > 0
+    # 基线是旧版本时上面的精确比较没有做，不能算通过。放在最后，其余核对照样跑完
+    have = f["engine"] and f["engine"]["engine_version"]
+    assert have == ENGINE_VERSION, (
+        f"回归基线是 {have}，引擎是 {ENGINE_VERSION}：段清单没有逐段比较。"
+        "设 ENGINE_BASELINE_DIR 重跑，把结果交契约维护方审阅后同步 schema/"
+    )
