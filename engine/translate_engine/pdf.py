@@ -60,34 +60,44 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
     译文会直接叠在图里的原文上。
 
     压在图下面要同时看先后和位置：图在左右或上下另一半时，先写的字并没有被它盖住。
-    要有一张大图才算扫描页；有没有被盖住则看后画的每一张图，扫描页也可能是几张图拼起来的。
+    要有一张大图才算扫描页；有没有被盖住则看后画的图，扫描页也可能是几张图拼起来的。
+    带透明蒙版的小图（标志、印章）不算挡住，大图照旧都算。
     """
     if chars < SCAN_MAX_CHARS:
         return False
-    covers = [
-        (n, pymupdf.Rect(box))
-        for n, (kind, box) in enumerate(page.get_bboxlog())
-        if kind == "fill-image"
-    ]
-    if not any(_is_page_sized(page, box) for _, box in covers):
+    images = [(n, box) for n, (kind, box) in enumerate(page.get_bboxlog()) if kind == "fill-image"]
+    big = [_is_page_sized(page, box) for _, box in images]
+    if not any(big):
         return False
-
+    info = page.get_image_info()
+    # 两边都按绘制次序列出图片；对不上数时不知道哪张透明，全都算挡住
+    masked = [i.get("has-mask", False) for i in info] if len(info) == len(images) else []
+    covers = [
+        (n, *box)
+        for k, (n, box) in enumerate(images)
+        if big[k] or not (masked and masked[k])
+    ]
     # 字的坐标以裁剪框左上角为原点，不随旋转属性转动
-    shown = page.rect * page.derotation_matrix
-
-    def hidden(seqno: int, bbox) -> bool:
-        r = pymupdf.Rect(bbox)
-        middle = (r.tl + r.br) / 2
-        # 裁剪框外的字本来就看不见
-        return middle not in shown or any(n > seqno and middle in box for n, box in covers)
-
-    visible = sum(
-        not chr(c[0]).isspace() and not hidden(span["seqno"], c[3])
-        for span in page.get_texttrace()
-        if span["type"] != 3
-        for c in span["chars"]
-    )
-    return visible < SCAN_MAX_CHARS
+    sx0, sy0, sx1, sy1 = page.rect * page.derotation_matrix
+    visible = 0
+    for span in page.get_texttrace():
+        if span["type"] == 3:
+            continue
+        later = [c[1:] for c in covers if c[0] > span["seqno"]]
+        for c in span["chars"]:
+            if chr(c[0]).isspace():
+                continue
+            x0, y0, x1, y1 = c[3]
+            x, y = (x0 + x1) / 2, (y0 + y1) / 2
+            # 裁剪框外的字本来就看不见
+            if not (sx0 <= x < sx1 and sy0 <= y < sy1):
+                continue
+            if any(a <= x < b and c0 <= y < d for a, c0, b, d in later):
+                continue
+            visible += 1
+            if visible >= SCAN_MAX_CHARS:
+                return False
+    return True
 
 
 def is_scanned_document(doc: pymupdf.Document) -> bool:

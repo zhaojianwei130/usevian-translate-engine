@@ -122,6 +122,20 @@ def test_几张图拼成的扫描页_压在下面的字也算看不见(make_pdf,
     assert probe(out)["layered_pages"] == 1
 
 
+def test_字上面叠了透明的标志_仍是普通页(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    logo = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 20, 4), True)
+    logo.clear_with(0)  # 全透明
+    out = tmp_path / "logo.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page()
+        page.insert_image(page.rect, pixmap=pix)
+        page.insert_text((72, 100), LINE)
+        page.insert_image(pymupdf.Rect(60, 80, 400, 110), pixmap=logo, overlay=True)
+        d.save(out)
+    assert probe(out)["layered_pages"] == 0
+
+
 def test_裁剪框外的字不算看得见(make_pdf, tmp_path):
     pix = _picture(make_pdf)
     out = tmp_path / "cropped.pdf"
