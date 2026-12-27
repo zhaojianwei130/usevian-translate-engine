@@ -28,12 +28,15 @@ _STEP = re.compile(
 )
 # 指令之外的几种内容：字符串、十六进制串、注释、内联图片。里面可能碰巧有像指令的字，要整段跳过
 # 「<<」「>>」是字典的括号，不是十六进制串
-_OPAQUE = re.compile(rb"\(|(?<!<)<(?!<)|%|(?:^|(?<=\s))BI(?=\s)")
+# 指令前后可以是空白，也可以直接是分隔符；前面是「/」时是名字的一部分
+_BEFORE, _AFTER = rb"(?:^|(?<=[\s\])>}]))", rb"(?=[\s\[\]()<>{}/%]|$)"
+_OPAQUE = re.compile(rb"\(|(?<!<)<(?!<)|%|" + _BEFORE + rb"BI" + _AFTER)
 _PAREN = re.compile(rb"\\.|[()]", re.S)
 _LINE_END = re.compile(rb"[\r\n]")
-_IMAGE_DATA = re.compile(rb"\sID\s")
-_IMAGE_END = re.compile(rb"\s*EI(?![^\s])")
-_IMAGE_GUESS = re.compile(rb"\sEI(?![^\s])")
+# ID 后面恰好跟一个空白，数据从它之后开始
+_IMAGE_DATA = re.compile(_BEFORE + rb"ID\s")
+_IMAGE_END = re.compile(rb"\s*EI" + _AFTER)
+_IMAGE_GUESS = re.compile(rb"\sEI" + _AFTER)
 _IMAGE_TOKEN = re.compile(rb"/[^\s/\[\]()<>{}%]*|[-+]?\d+|true|false|\[|\]")
 _COMPONENTS = {
     b"/G": 1, b"/DeviceGray": 1, b"/CalGray": 1,

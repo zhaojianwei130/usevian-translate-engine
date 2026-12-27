@@ -125,6 +125,14 @@ def test_内联图片的数据按长度跳过_里面碰巧有_EI_也不算结束
     assert out[len(image) :] != SLANTED
 
 
+def test_内联图片的起止标记紧挨着名字也认得():
+    data = b"( 1 0.02 0 1 5 5 Tm )"
+    image = b"BI/W %d/H 1/BPC 8/CS/G ID " % len(data) + data + b" EI"
+    [out] = level._level([image + b"/Span BMC " + SLANTED], 0.0, [])
+    assert out.startswith(image + b"/Span BMC ")
+    assert not out.endswith(SLANTED)
+
+
 def test_压缩过的内联图片找第一个_EI_结束():
     # 压缩过的数据长度要解码才知道，只能像阅读器那样找 EI
     image = b"BI /W 24 /H 1 /BPC 8 /CS /G /F /AHx ID 28 45 49 20 31 20 30 2E 30 32> EI\n"
