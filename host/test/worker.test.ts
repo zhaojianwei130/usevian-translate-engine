@@ -83,6 +83,44 @@ test("对象连不上：退回消息", async () => {
   expect(await world.deliver()).toBe("retry");
 });
 
+test("第一个对象出错：跳过它，由后面空闲的接下", async () => {
+  world.give(makeJob("probe", "job_1"), undefined, 1);
+  world.slot(0).fetch = async () => {
+    throw new Error("对象异常");
+  };
+  expect(await world.deliver(dispatch("job_1"))).toBe("ack");
+  expect(world.claims).toEqual(["job_1"]);
+  await world.slot(1).finish();
+  expect(world.final.body.job_id).toBe("job_1");
+  expect(world.logs.join()).toContain("slot_unreachable");
+});
+
+test("出错的对象其实已经领到：后面的对象再领得到 409，丢弃消息，不做两遍", async () => {
+  world.give(makeJob("probe", "job_1"), undefined, 0);
+  const slot0 = world.slot(0);
+  const real = slot0.fetch.bind(slot0);
+  slot0.fetch = async (url, init) => {
+    await real(url, init);
+    throw new Error("回答没有送回来");
+  };
+  expect(await world.deliver(dispatch("job_1"))).toBe("ack");
+  // slot-1 去领时作业已经被 slot-0 领走
+  expect(world.claims).toEqual(["job_1", "job_1"]);
+  expect(world.slot(1).storage.data.size).toBe(0);
+  await world.slot(0).finish();
+  expect(world.final.body.job_id).toBe("job_1");
+});
+
+test("所有对象都出错：退回消息", async () => {
+  for (const i of [0, 1]) {
+    world.slot(i).fetch = async () => {
+      throw new Error("对象异常");
+    };
+  }
+  expect(await world.deliver()).toBe("retry");
+  expect(world.claims).toEqual([]);
+});
+
 test.each(["", "0", "abc", "1.5"])("并发数配置无效（%s）：不领取，消息留着", async (value) => {
   world.env.MAX_CONCURRENT = value;
   expect(await world.deliver()).toBe("retry");
