@@ -106,8 +106,8 @@ def _payload_end(data: bytes, begin: int, fmt: int | bytes | None) -> int | None
     return None
 
 
-def _opaque_end(data: bytes, at: int) -> int:
-    """从 at 开始的那段不是指令的内容在哪里结束。"""
+def _opaque_end(data: bytes, at: int) -> int | None:
+    """返回非指令内容的终点。图片边界不明时返回 None，区别于恰好在流末结束。"""
     kind = data[at : at + 1]
     if kind == b"(":
         # 字符串里成对的括号不用转义，可以套好几层，正则数不了层数
@@ -136,8 +136,10 @@ def _opaque_end(data: bytes, at: int) -> int:
         if start[0].startswith(b"ID"):
             break
         pos = _opaque_end(data, start.start())
+        if pos is None:
+            return None
     else:
-        return len(data)
+        return None
     fmt = _image_format(b" ".join(params))
     # ID 后面按规定是一个空白，有的软件写成 CRLF 两个字节：两种都试，后面接得上 EI 的才对
     begins = [start.end()]
@@ -147,19 +149,7 @@ def _opaque_end(data: bytes, at: int) -> int:
         pos = _payload_end(data, begin, fmt)
         if pos is not None and (end := _IMAGE_END.match(data, pos)):
             return end.end()
-    return len(data)
-
-
-def _code(data: bytes) -> list[tuple[bytes, bool]]:
-    """切成一段段，第二项是不是指令。"""
-    parts, at = [], 0
-    while (m := _OPAQUE.search(data, at)) is not None:
-        start = m.start()
-        end = _opaque_end(data, start)
-        parts += [(data[at:start], True), (data[start:end], False)]
-        at = end
-    parts.append((data[at:], True))
-    return parts
+    return None
 
 
 def _lines(page: pymupdf.Page) -> list[tuple[float, int, pymupdf.Point, float]]:
@@ -224,10 +214,23 @@ def _level(streams: list[bytes], skew: float, lines) -> list[bytes]:
         flat = pymupdf.Matrix(width * cos, width * sin, -height * sin, height * cos, e, f)
         return b" ".join(b"%.8f" % v for v in flat * ~outer) + b" Tm"
 
-    return [
-        b"".join(_STEP.sub(fix, part) if code else part for part, code in _code(data))
-        for data in streams
-    ]
+    result = streams.copy()
+    for i, data in enumerate(streams):
+        parts, at = [], 0
+        while m := _OPAQUE.search(data, at):
+            start = m.start()
+            parts.append(_STEP.sub(fix, data[at:start]))
+            end = _opaque_end(data, start)
+            if end is None:
+                # 未读到的指令可能恢复或改变坐标系，后续流也不能再用当前矩阵。
+                parts.append(data[start:])
+                result[i] = b"".join(parts)
+                return result
+            parts.append(data[start:end])
+            at = end
+        parts.append(_STEP.sub(fix, data[at:]))
+        result[i] = b"".join(parts)
+    return result
 
 
 def straighten(path: Path) -> dict[int, float]:
@@ -245,8 +248,9 @@ def straighten(path: Path) -> dict[int, float]:
                 skew = 0.0
             xrefs = page.get_contents()
             old = [doc.xref_stream(xref) for xref in xrefs]
-            for xref, data in zip(xrefs, _level(old, skew, lines), strict=True):
-                doc.update_stream(xref, data)
+            for xref, before, after in zip(xrefs, old, _level(old, skew, lines), strict=True):
+                if after != before:
+                    doc.update_stream(xref, after)
             if skew:
                 _turn(doc, page, skew)
             changed[page.number] = skew

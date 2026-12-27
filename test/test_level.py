@@ -222,3 +222,33 @@ def test_跨块解压后能继续摆正图片后面的文字(compression):
     [out] = level._level([image + SLANTED], 0.0, [])
     assert out.startswith(image)
     assert not out.endswith(SLANTED)
+
+
+def test_无法确认图片终点时不能沿用图片变换改写下一条流(tmp_path):
+    path = _scan(tmp_path / "runlength.pdf", _line(ONE + " 50 250"))
+    with pymupdf.open(path) as doc:
+        page = doc[0]
+        first = page.get_contents()[-1]
+        # 行程编码的一颗灰色像素。跳过图片时也会漏看后面的 Q。
+        image = b"q " + TWO.encode() + b" 0 0 cm BI /W 1 /H 1 /BPC 8 /CS /G /F /RL ID \x00x\x80 EI Q\n"
+        doc.update_stream(first, doc.xref_stream(first) + image)
+        second = doc.get_new_xref()
+        doc.update_object(second, "<<>>")
+        horizontal = (_line("1 0 0 1 50 200") + _line("1 0 0 1 50 150")).encode()
+        doc.update_stream(second, horizontal)
+        refs = " ".join(f"{x} 0 R" for x in [*page.get_contents(), second])
+        doc.xref_set_key(page.xref, "Contents", f"[{refs}]")
+        out = tmp_path / "streams.pdf"
+        doc.save(out)
+    assert _angles(out) == [pytest.approx(1, abs=0.01), 0, 0]
+    assert level.straighten(out) == {0: 0}
+    assert _angles(out) == [0, 0, 0]
+    with pymupdf.open(out) as doc:
+        assert doc.xref_stream(second) == horizontal
+
+
+def test_已确认的图片恰好结束于流末时仍摆正下一条流():
+    image = b"BI /W 1 /H 1 /BPC 8 /CS /G ID x EI"
+    first, second = level._level([image, SLANTED], 0.0, [])
+    assert first == image
+    assert second != SLANTED

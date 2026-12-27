@@ -150,3 +150,13 @@ def test_蒙版和内联图片会影响摆正结果不能重用旧清单(monkeyp
     job["parse"].update(ocr_mode="on", engine_version="0.4.4")
     with pytest.raises(EngineError, match="engine_mismatch"):
         contract.check_job(job)
+
+
+def test_跨流摆正和图片遮挡规则改变后不能复用旧清单(monkeypatch):
+    from translate_engine import ENGINE_VERSION
+
+    monkeypatch.setattr(contract, "ENGINE_VERSION", ENGINE_VERSION)
+    job = load("rules.json")["base"]["job"]
+    job["parse"].update(ocr_mode="on", engine_version="0.4.5")
+    with pytest.raises(EngineError, match="engine_mismatch"):
+        contract.check_job(job)
