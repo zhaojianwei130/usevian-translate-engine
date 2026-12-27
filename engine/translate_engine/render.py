@@ -111,8 +111,9 @@ def _formulas(source: Path, output: Path, first: int, regions: list[Region]) -> 
 
 
 def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> set[tuple[int, int]]:
-    """框里深色像素的位置。"""
-    pix = page.get_pixmap(clip=box, dpi=144, colorspace=pymupdf.csGRAY, alpha=False)
+    """框里深色像素的位置。box 和取字一样不随旋转属性转动，渲染的裁剪框却是转过的。"""
+    clip = (box * page.rotation_matrix).normalize()
+    pix = page.get_pixmap(clip=clip, dpi=144, colorspace=pymupdf.csGRAY, alpha=False)
     w, data = pix.width, pix.samples
     return {(i % w, i // w) for i, v in enumerate(data) if v < 160}
 

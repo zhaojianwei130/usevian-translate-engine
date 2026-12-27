@@ -9,7 +9,7 @@ from translate_engine.render import _formulas
 BOX = (40, 80, 160, 120)
 
 
-def _page(path, *, drawn=False, text=None):
+def _page(path, *, drawn=False, text=None, rotation=0):
     with pymupdf.open() as d:
         page = d.new_page(width=200, height=200)
         if drawn:
@@ -21,6 +21,8 @@ def _page(path, *, drawn=False, text=None):
             shape.commit()
         if text:
             page.insert_text((50, 105), text, fontsize=14)
+        # 内容按未旋转的坐标画好，再设旋转属性：和原文件里转过的页一样
+        page.set_rotation(rotation)
         d.save(path)
     return path
 
@@ -33,6 +35,12 @@ def test_画出来的公式_还在才算保留(tmp_path):
     assert _formulas(source, kept, 1, formula) == formula
     # 取不到字符时空集合减什么都是空，以前会把消失的公式也算成保留
     assert _formulas(source, gone, 1, formula) == []
+
+
+def test_旋转页上画出来的公式_不会因为坐标转向而算成丢了(tmp_path):
+    source = _page(tmp_path / "source.pdf", drawn=True, rotation=90)
+    formula = [Region(1, "formula", BOX)]
+    assert _formulas(source, source, 1, formula) == formula
 
 
 def test_原来什么都没有的位置_不算保留(tmp_path):
