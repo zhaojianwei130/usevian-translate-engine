@@ -176,3 +176,19 @@ def test_同样的输入两遍结果相同(tmp_path):
         assert [a.xref_stream(x) for x in a[0].get_contents()] == [
             b.xref_stream(x) for x in b[0].get_contents()
         ]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        b"/CS /G % ID elsewhere\r\n",
+        b"/CS [/I /RGB 2 (a( ID )bc)] ",
+        b"/CS /G % /F /AHx /W 1\n",
+    ],
+)
+def test_图片参数里的注释和字符串不能冒充数据起点或改变长度(params):
+    pixels = b"x EI 1 0.02 0 1 5 5 Tm x"
+    image = b"BI /W %d /H 1 /BPC 8 " % len(pixels) + params + b"ID " + pixels + b" EI\n"
+    [out] = level._level([image + SLANTED], 0.0, [])
+    assert out.startswith(image)
+    assert not out.endswith(SLANTED)

@@ -30,11 +30,12 @@ _STEP = re.compile(
 # 「<<」「>>」是字典的括号，不是十六进制串
 # 指令前后可以是空白，也可以直接是分隔符；前面是「/」时是名字的一部分
 _BEFORE, _AFTER = rb"(?:^|(?<=[\s\])>}]))", rb"(?=[\s\[\]()<>{}/%]|$)"
-_OPAQUE = re.compile(rb"\(|(?<!<)<(?!<)|%|" + _BEFORE + rb"BI" + _AFTER)
+_LITERAL = rb"\(|(?<!<)<(?!<)|%"
+_OPAQUE = re.compile(_LITERAL + rb"|" + _BEFORE + rb"BI" + _AFTER)
 _PAREN = re.compile(rb"\\.|[()]", re.S)
 _LINE_END = re.compile(rb"[\r\n]")
 # ID 后面恰好跟一个空白，数据从它之后开始
-_IMAGE_DATA = re.compile(_BEFORE + rb"ID\s")
+_IMAGE_DATA = re.compile(_LITERAL + rb"|" + _BEFORE + rb"ID[\x00\t\n\f\r ]")
 _IMAGE_END = re.compile(rb"\s*EI" + _AFTER)
 _IMAGE_GUESS = re.compile(rb"\sEI" + _AFTER)
 _IMAGE_TOKEN = re.compile(rb"/[^\s/\[\]()<>{}%]*|[-+]?\d+|true|false|\[|\]")
@@ -98,10 +99,17 @@ def _opaque_end(data: bytes, at: int) -> int:
         return len(data) if m is None else m.start()
     # 内联图片的数据是任意字节，也可能碰巧有「 EI 」，能按参数算出长度就按长度跳。
     # 压缩过的算不出来，只能像阅读器一样找第一个前后是空白的 EI
-    start = _IMAGE_DATA.search(data, at + 2)
-    if start is None:
+    # 参数里的注释和字符串既不能冒充 ID，也不能让里面的参数名干扰长度计算。
+    pos = at + 2
+    params = []
+    while start := _IMAGE_DATA.search(data, pos):
+        params.append(data[pos : start.start()])
+        if start[0].startswith(b"ID"):
+            break
+        pos = _opaque_end(data, start.start())
+    else:
         return len(data)
-    size = _image_bytes(data[at + 2 : start.start()])
+    size = _image_bytes(b" ".join(params))
     if size is None:
         end = _IMAGE_GUESS.search(data, start.end())
         return len(data) if end is None else end.end()
