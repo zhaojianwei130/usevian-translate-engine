@@ -369,3 +369,43 @@ def test_旋转且缩放的页面按实际裁剪范围判断遮挡(make_pdf, tmp
         doc.xref_set_key(page.xref, "UserUnit", "2")
         doc.save(out)
     assert probe(out)["layered_pages"] == int(hidden)
+
+
+@pytest.mark.parametrize("hole", [False, True])
+def test_整页图自己的不透明蒙版不影响遮挡判断但外层裁剪仍生效(tmp_path, hole):
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 4, True)
+    path = tmp_path / "mask.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_text((50, 100), LINE)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        if hole:
+            ref = page.get_contents()[-1]
+            clip = b"q 0 0 400 300 re 0 170 300 60 re W* n "
+            doc.update_stream(ref, clip + doc.xref_stream(ref) + b" Q")
+        doc.save(path)
+    with pymupdf.open(path) as doc:
+        assert doc[0].get_image_info()[0]["has-mask"]
+        assert (min(doc[0].get_pixmap().samples) < 255) == hole
+    assert probe(path)["layered_pages"] == int(not hole)
+
+
+@pytest.mark.parametrize("matrix,hidden", [
+    (b"240 240 -10 10 30 20", False),
+    (b"240 0 25 30 20 220", True),
+])
+def test_斜图只在真正绘制的区域遮挡正文(tmp_path, matrix, hidden):
+    path = tmp_path / "diagonal.pdf"
+    pix = pymupdf.Pixmap(pymupdf.csRGB, 8, 8, bytes([255]) * 8 * 8 * 3, False)
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=300)
+        page.insert_image(page.rect, pixmap=pix, keep_proportion=False)
+        page.insert_text((50, 60), LINE, fontsize=9)
+        before = page.get_pixmap().samples
+        page.insert_image(page.rect, pixmap=pix)
+        ref = page.get_contents()[-1]
+        name = page.get_images()[-1][7].encode()
+        doc.update_stream(ref, b"q " + matrix + b" cm /" + name + b" Do Q")
+        assert (before != page.get_pixmap().samples) == hidden
+        doc.save(path)
+    assert probe(path)["layered_pages"] == int(hidden)

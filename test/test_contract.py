@@ -140,3 +140,13 @@ def test_摆正规则变更后拒绝旧版识别清单(monkeypatch):
     job["parse"]["engine_version"] = ENGINE_VERSION
     contract.check_job(job)
     assert contract.extraction_digest(job["input"]["sha256"], job["parse"]) != digest
+
+
+def test_蒙版和内联图片会影响摆正结果不能重用旧清单(monkeypatch):
+    from translate_engine import ENGINE_VERSION
+
+    monkeypatch.setattr(contract, "ENGINE_VERSION", ENGINE_VERSION)
+    job = load("rules.json")["base"]["job"]
+    job["parse"].update(ocr_mode="on", engine_version="0.4.4")
+    with pytest.raises(EngineError, match="engine_mismatch"):
+        contract.check_job(job)
