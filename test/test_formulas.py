@@ -1,6 +1,7 @@
 """排版后核对独立公式还在不在。不加载版面模型，PDF 现场生成。"""
 
 import pymupdf
+import pytest
 
 from translate_engine.model import Region
 from translate_engine.render import _formulas
@@ -9,15 +10,17 @@ from translate_engine.render import _formulas
 BOX = (40, 80, 160, 120)
 
 
-def _page(path, *, drawn=False, text=None, rotation=0):
+def _page(path, *, drawn=False, text=None, rotation=0, color=(0, 0, 0), ground=None):
     with pymupdf.open() as d:
         page = d.new_page(width=200, height=200)
+        if ground:
+            page.draw_rect(page.rect, color=ground, fill=ground)
         if drawn:
             # 用线条画的公式：分数线和根号，没有一个字符
             shape = page.new_shape()
             shape.draw_line((50, 100), (150, 100))
             shape.draw_polyline([(50, 110), (60, 118), (70, 85), (150, 85)])
-            shape.finish(color=(0, 0, 0), width=1.5)
+            shape.finish(color=color, width=1.5)
             shape.commit()
         if text:
             page.insert_text((50, 105), text, fontsize=14)
@@ -39,6 +42,26 @@ def test_画出来的公式_还在才算保留(tmp_path):
 
 def test_旋转页上画出来的公式_不会因为坐标转向而算成丢了(tmp_path):
     source = _page(tmp_path / "source.pdf", drawn=True, rotation=90)
+    formula = [Region(1, "formula", BOX)]
+    assert _formulas(source, source, 1, formula) == formula
+
+
+@pytest.mark.parametrize(
+    "color,ground", [((0.7, 0.7, 0.7), None), ((1, 1, 1), (0.1, 0.1, 0.3))], ids=["浅色线", "深色底"]
+)
+def test_浅色笔画和深色底上的公式也认得(tmp_path, color, ground):
+    source = _page(tmp_path / "source.pdf", drawn=True, color=color, ground=ground)
+    gone = _page(tmp_path / "gone.pdf", ground=ground)
+    formula = [Region(1, "formula", BOX)]
+    assert _formulas(source, source, 1, formula) == formula
+    assert _formulas(source, gone, 1, formula) == []
+
+
+def test_很大的公式框降低分辨率核对(tmp_path, monkeypatch):
+    import translate_engine.render as render
+
+    monkeypatch.setattr(render, "INK_PIXELS", 10_000)
+    source = _page(tmp_path / "source.pdf", drawn=True)
     formula = [Region(1, "formula", BOX)]
     assert _formulas(source, source, 1, formula) == formula
 

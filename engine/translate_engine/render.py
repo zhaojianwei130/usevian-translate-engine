@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy
 import pymupdf
 
 from . import covers, level, upstream
@@ -77,8 +78,11 @@ def _place(result, segments, good, rejected, first) -> tuple[list[Placed], int]:
     return placed, wrong
 
 
-# 公式里取不到字符时改看画出来的样子：原来深色的点有这么多还在，才算保留
+# 公式里取不到字符时改看画出来的样子：原来画了东西的像素有这么多还在，才算保留
 INK_KEPT = 0.8
+INK_CONTRAST = 40
+INK_DPI = 144
+INK_PIXELS = 1_000_000
 
 
 def _formulas(source: Path, output: Path, first: int, regions: list[Region]) -> list[Region]:
@@ -104,18 +108,28 @@ def _formulas(source: Path, output: Path, first: int, regions: list[Region]) -> 
                 kept = not chars[0] - chars[1]
             else:
                 was, now = (_ink(page, box) for page, box in zip(pages, boxes, strict=True))
-                kept = bool(was) and len(was & now) >= len(was) * INK_KEPT
+                drawn = int(was.sum())
+                kept = (
+                    drawn > 0
+                    and was.shape == now.shape
+                    and int((was & now).sum()) >= drawn * INK_KEPT
+                )
             if kept:
                 found.append(r)
     return found
 
 
-def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> set[tuple[int, int]]:
-    """框里深色像素的位置。box 和取字一样不随旋转属性转动，渲染的裁剪框却是转过的。"""
+def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> numpy.ndarray:
+    """框里画了东西的像素：与底色（最多的那种灰度）差得多的。浅色笔画、深色底都认得。
+
+    box 和取字一样不随旋转属性转动，渲染的裁剪框却是转过的。大框降低分辨率，像素数不超过 INK_PIXELS。
+    """
     clip = (box * page.rotation_matrix).normalize()
-    pix = page.get_pixmap(clip=clip, dpi=144, colorspace=pymupdf.csGRAY, alpha=False)
-    w, data = pix.width, pix.samples
-    return {(i % w, i // w) for i, v in enumerate(data) if v < 160}
+    dpi = min(INK_DPI, int(72 * (INK_PIXELS / max(abs(clip), 1)) ** 0.5))
+    pix = page.get_pixmap(clip=clip, dpi=max(dpi, 1), colorspace=pymupdf.csGRAY, alpha=False)
+    gray = numpy.frombuffer(pix.samples, numpy.uint8).reshape(pix.height, pix.stride)[:, : pix.width]
+    background = int(numpy.bincount(gray.ravel(), minlength=256).argmax())
+    return numpy.abs(gray.astype(numpy.int16) - background) > INK_CONTRAST
 
 
 def render(
