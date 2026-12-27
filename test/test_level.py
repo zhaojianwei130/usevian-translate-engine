@@ -192,3 +192,33 @@ def test_图片参数里的注释和字符串不能冒充数据起点或改变�
     [out] = level._level([image + SLANTED], 0.0, [])
     assert out.startswith(image)
     assert not out.endswith(SLANTED)
+
+
+@pytest.mark.parametrize("filter_name", [b"/Fl", b"[/FlateDecode]"])
+def test_压缩数据里的假结束符不能暴露图片字节且真结束符后仍摆正(filter_name):
+    import zlib
+
+    pixels = b"foo( EI 1 0.02 0 1 5 5 Tm )bar"
+    payload = zlib.compress(pixels, level=0)
+    head = b"BI /W %d /H 1 /BPC 8 /CS /G /F %s ID " % (len(pixels), filter_name)
+    image = head + payload + b" EI\n"
+    [out] = level._level([image + SLANTED], 0.0, [])
+    assert out.startswith(image)
+    assert not out.endswith(SLANTED)
+
+
+@pytest.mark.parametrize("params", [b"/F /Fl", b"/Filter /Unknown", b"/CS /Custom"])
+def test_无法确认图片终点时保留剩余字节(params):
+    image = b"BI /W 1 /H 1 /BPC 8 " + params + b" ID foo EI 1 0.02 0 1 5 5 Tm bar EI\n"
+    assert level._level([image], 0.0, []) == [image]
+
+
+@pytest.mark.parametrize("compression", [0, 9])
+def test_跨块解压后能继续摆正图片后面的文字(compression):
+    import zlib
+
+    data = zlib.compress(b"x" * (1024 * 1024), compression)
+    image = b"BI /W 1024 /H 1024 /BPC 8 /CS /G /F /Fl ID\r\n" + data + b" EI\n"
+    [out] = level._level([image + SLANTED], 0.0, [])
+    assert out.startswith(image)
+    assert not out.endswith(SLANTED)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+import zlib
 from pathlib import Path
 
 import pymupdf
@@ -37,7 +38,6 @@ _LINE_END = re.compile(rb"[\r\n]")
 # ID 后面恰好跟一个空白，数据从它之后开始
 _IMAGE_DATA = re.compile(_LITERAL + rb"|" + _BEFORE + rb"ID[\x00\t\n\f\r ]")
 _IMAGE_END = re.compile(rb"\s*EI" + _AFTER)
-_IMAGE_GUESS = re.compile(rb"\sEI" + _AFTER)
 _IMAGE_TOKEN = re.compile(rb"/[^\s/\[\]()<>{}%]*|[-+]?\d+|true|false|\[|\]")
 _COMPONENTS = {
     b"/G": 1, b"/DeviceGray": 1, b"/CalGray": 1,
@@ -47,8 +47,8 @@ _COMPONENTS = {
 }
 
 
-def _image_bytes(params: bytes) -> int | None:
-    """内联图片数据的字节数。压缩过的、色彩空间要查资源的算不出来，返回 None。"""
+def _image_format(params: bytes) -> int | bytes | None:
+    """返回未压缩图片的字节数，或最外层过滤器的名字。"""
     tokens, values, i = _IMAGE_TOKEN.findall(params), {}, 0
     while i + 1 < len(tokens):
         key, value = tokens[i], tokens[i + 1]
@@ -64,8 +64,8 @@ def _image_bytes(params: bytes) -> int | None:
     def get(short: bytes, full: bytes) -> bytes | None:
         return values.get(short, values.get(full))
 
-    if get(b"/F", b"/Filter") is not None:
-        return None
+    if (codec := get(b"/F", b"/Filter")) is not None:
+        return codec
     if get(b"/IM", b"/ImageMask") == b"true":
         components, bits = 1, b"1"
     else:
@@ -75,6 +75,35 @@ def _image_bytes(params: bytes) -> int | None:
     if components is None or not all(v and v.isdigit() for v in (width, height, bits)):
         return None
     return int(height) * -(-int(width) * components * int(bits) // 8)
+
+
+def _payload_end(data: bytes, begin: int, fmt: int | bytes | None) -> int | None:
+    if isinstance(fmt, int):
+        return begin + fmt
+    if fmt in (b"/AHx", b"/ASCIIHexDecode", b"/A85", b"/ASCII85Decode"):
+        marker = b">" if fmt in (b"/AHx", b"/ASCIIHexDecode") else b"~>"
+        pos = data.find(marker, begin)
+        return None if pos < 0 else pos + len(marker)
+    if fmt not in (b"/Fl", b"/FlateDecode"):
+        return None
+    # 压缩字节里也可能出现 EI。按块验证到校验和，不保留像素，解压超过 32 MiB 就放弃改写。
+    decoder = zlib.decompressobj()
+    pos, total = begin, 0
+    try:
+        while pos < len(data):
+            chunk = data[pos : pos + 65536]
+            total += len(decoder.decompress(chunk, 65536))
+            if total > 32 * 1024 * 1024:
+                return None
+            if decoder.eof:
+                return pos + len(chunk) - len(decoder.unused_data)
+            consumed = len(chunk) - len(decoder.unconsumed_tail)
+            if not consumed:
+                return None
+            pos += consumed
+    except zlib.error:
+        return None
+    return None
 
 
 def _opaque_end(data: bytes, at: int) -> int:
@@ -98,7 +127,7 @@ def _opaque_end(data: bytes, at: int) -> int:
         m = _LINE_END.search(data, at)
         return len(data) if m is None else m.start()
     # 内联图片的数据是任意字节，也可能碰巧有「 EI 」，能按参数算出长度就按长度跳。
-    # 压缩过的算不出来，只能像阅读器一样找第一个前后是空白的 EI
+    # 无法验证终点时保留流的剩余部分，不能让二进制数据进入指令替换。
     # 参数里的注释和字符串既不能冒充 ID，也不能让里面的参数名干扰长度计算。
     pos = at + 2
     params = []
@@ -109,16 +138,14 @@ def _opaque_end(data: bytes, at: int) -> int:
         pos = _opaque_end(data, start.start())
     else:
         return len(data)
-    size = _image_bytes(b" ".join(params))
-    if size is None:
-        end = _IMAGE_GUESS.search(data, start.end())
-        return len(data) if end is None else end.end()
+    fmt = _image_format(b" ".join(params))
     # ID 后面按规定是一个空白，有的软件写成 CRLF 两个字节：两种都试，后面接得上 EI 的才对
     begins = [start.end()]
     if data[start.end() - 1 : start.end() + 1] == b"\r\n":
         begins.append(start.end() + 1)
     for begin in begins:
-        if end := _IMAGE_END.match(data, begin + size):
+        pos = _payload_end(data, begin, fmt)
+        if pos is not None and (end := _IMAGE_END.match(data, pos)):
             return end.end()
     return len(data)
 
