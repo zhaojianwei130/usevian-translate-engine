@@ -58,20 +58,28 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
 
     看不见有两种做法：文字画成不可见，或者先写文字再用图盖住。按普通页排版的话，
     译文会直接叠在图里的原文上。
+
+    压在图下面要同时看先后和位置：图在左右或上下另一半时，先写的字并没有被它盖住。
     """
     if chars < SCAN_MAX_CHARS:
         return False
     covers = [
-        n
+        (n, pymupdf.Rect(box))
         for n, (kind, box) in enumerate(page.get_bboxlog())
         if kind == "fill-image" and _is_page_sized(page, box)
     ]
     if not covers:
         return False
+
+    def hidden(seqno: int, bbox) -> bool:
+        r = pymupdf.Rect(bbox)
+        middle = (r.tl + r.br) / 2
+        return any(n > seqno and middle in box for n, box in covers)
+
     visible = sum(
-        not chr(c[0]).isspace()
+        not chr(c[0]).isspace() and not hidden(span["seqno"], c[3])
         for span in page.get_texttrace()
-        if span["type"] != 3 and span["seqno"] > covers[-1]
+        if span["type"] != 3
         for c in span["chars"]
     )
     return visible < SCAN_MAX_CHARS

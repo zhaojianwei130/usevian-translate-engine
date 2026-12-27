@@ -91,6 +91,24 @@ def test_底图上面有看得见的文字_是普通页(make_pdf, tmp_path):
     assert (r["scanned_pages"], r["layered_pages"]) == (0, 0)
 
 
+def test_图在另一半_先写的字没被盖住_是普通页(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "side.pdf"
+    with pymupdf.open() as d:
+        for left in (0, 0.4):
+            page = d.new_page()
+            w, h = page.rect.width, page.rect.height
+            picture = pymupdf.Rect(w * left, 0, w, h)
+            # 左边一栏字先写，随后画一张占大半页的图
+            for k in range(8):
+                page.insert_text((20, 100 + 20 * k), "Left column text", fontsize=10)
+            page.insert_image(picture, pixmap=pix, keep_proportion=False, overlay=True)
+        d.save(out)
+    r = probe(out)
+    # 第一页的图盖住了字，第二页的图在右边
+    assert r["layered_pages"] == 1
+
+
 @pytest.mark.parametrize(
     ("creator", "producer", "want"),
     [
