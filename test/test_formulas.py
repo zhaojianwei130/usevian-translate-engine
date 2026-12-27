@@ -10,7 +10,9 @@ from translate_engine.render import _formulas
 BOX = (40, 80, 160, 120)
 
 
-def _page(path, *, drawn=False, text=None, rotation=0, color=(0, 0, 0), ground=None):
+def _page(
+    path, *, drawn=False, text=None, rotation=0, color=(0, 0, 0), ground=None, crop=None
+):
     with pymupdf.open() as d:
         page = d.new_page(width=200, height=200)
         if ground:
@@ -24,6 +26,8 @@ def _page(path, *, drawn=False, text=None, rotation=0, color=(0, 0, 0), ground=N
             shape.commit()
         if text:
             page.insert_text((50, 105), text, fontsize=14)
+        if crop:
+            page.set_cropbox(pymupdf.Rect(crop))
         # 内容按未旋转的坐标画好，再设旋转属性：和原文件里转过的页一样
         page.set_rotation(rotation)
         d.save(path)
@@ -64,6 +68,15 @@ def test_很大的公式框降低分辨率核对(tmp_path, monkeypatch):
     source = _page(tmp_path / "source.pdf", drawn=True)
     formula = [Region(1, "formula", BOX)]
     assert _formulas(source, source, 1, formula) == formula
+
+
+def test_旋转又裁剪过的页上的公式_坐标对得上(tmp_path):
+    # 裁剪框的左下角不在原点：PDF 坐标里留下 x 20～200、y 0～180
+    source = _page(tmp_path / "source.pdf", drawn=True, rotation=90, crop=(20, 20, 200, 200))
+    formula = [Region(1, "formula", BOX)]
+    assert _formulas(source, source, 1, formula) == formula
+    gone = _page(tmp_path / "gone.pdf", rotation=90, crop=(20, 20, 200, 200))
+    assert _formulas(source, gone, 1, formula) == []
 
 
 def test_原来什么都没有的位置_不算保留(tmp_path):

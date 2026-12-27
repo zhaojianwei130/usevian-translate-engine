@@ -96,10 +96,7 @@ def _formulas(source: Path, output: Path, first: int, regions: list[Region]) -> 
             if r.kind != "formula":
                 continue
             pages = [doc[r.page - first] for doc in (a, b)]
-            boxes = [
-                (pymupdf.Rect(r.bbox) * page.transformation_matrix).normalize() + (-2, -2, 2, 2)
-                for page in pages
-            ]
+            boxes = [_page_rect(page, r.bbox) + (-2, -2, 2, 2) for page in pages]
             chars = [
                 Counter(re.sub(r"\s", "", page.get_text("text", clip=box)))
                 for page, box in zip(pages, boxes, strict=True)
@@ -117,6 +114,16 @@ def _formulas(source: Path, output: Path, first: int, regions: list[Region]) -> 
             if kept:
                 found.append(r)
     return found
+
+
+def _page_rect(page: pymupdf.Page, bbox) -> pymupdf.Rect:
+    """PDF 用户空间的框换成取字用的坐标：以可见范围左上角为原点，y 向下，不随旋转属性转动。
+
+    page.transformation_matrix 在转过的页上不带裁剪框的偏移，所以按可见范围自己算。
+    """
+    x0, _, _, top = page_box(page)
+    a, b, c, d = bbox
+    return pymupdf.Rect(a - x0, top - d, c - x0, top - b)
 
 
 def _ink(page: pymupdf.Page, box: pymupdf.Rect) -> numpy.ndarray:
