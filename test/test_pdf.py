@@ -109,6 +109,19 @@ def test_图在另一半_先写的字没被盖住_是普通页(make_pdf, tmp_pat
     assert r["layered_pages"] == 1
 
 
+def test_几张图拼成的扫描页_压在下面的字也算看不见(make_pdf, tmp_path):
+    pix = _picture(make_pdf)
+    out = tmp_path / "tiles.pdf"
+    with pymupdf.open() as d:
+        page = d.new_page()
+        w, h = page.rect.width, page.rect.height
+        page.insert_text((72, h * 0.8), LINE)  # 在下面那张图的位置
+        page.insert_image(pymupdf.Rect(0, 0, w, h * 0.6), pixmap=pix, keep_proportion=False)
+        page.insert_image(pymupdf.Rect(0, h * 0.6, w, h), pixmap=pix, keep_proportion=False)
+        d.save(out)
+    assert probe(out)["layered_pages"] == 1
+
+
 def test_裁剪框外的字不算看得见(make_pdf, tmp_path):
     pix = _picture(make_pdf)
     out = tmp_path / "cropped.pdf"

@@ -60,15 +60,16 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
     译文会直接叠在图里的原文上。
 
     压在图下面要同时看先后和位置：图在左右或上下另一半时，先写的字并没有被它盖住。
+    要有一张大图才算扫描页；有没有被盖住则看后画的每一张图，扫描页也可能是几张图拼起来的。
     """
     if chars < SCAN_MAX_CHARS:
         return False
     covers = [
         (n, pymupdf.Rect(box))
         for n, (kind, box) in enumerate(page.get_bboxlog())
-        if kind == "fill-image" and _is_page_sized(page, box)
+        if kind == "fill-image"
     ]
-    if not covers:
+    if not any(_is_page_sized(page, box) for _, box in covers):
         return False
 
     # 字的坐标以裁剪框左上角为原点，不随旋转属性转动
