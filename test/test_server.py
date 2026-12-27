@@ -88,6 +88,18 @@ def test_超时停止作业并可重试(call):
     assert not call.jobs.busy()
 
 
+def test_没人查询也到点停止作业(call, tmp_path):
+    # 宿主卡在发结果回调时不会来查询，作业进程不能因此一直跑下去
+    call("PUT", "/jobs/a/input/pdf", b"abc")
+    call("POST", "/jobs/a", {"sleep": 60, "timeout_ms": 200})
+    end = time.time() + 10
+    while call.jobs.busy() and time.time() < end:
+        time.sleep(0.05)
+    assert not call.jobs.busy()
+    result = json.loads((tmp_path / "work" / "a" / "result.json").read_text("utf-8"))
+    assert (result["code"], result["retryable"]) == ("timeout", True)
+
+
 def test_作业进程崩溃不影响服务(call):
     call("PUT", "/jobs/a/input/pdf", b"abc")
     call("POST", "/jobs/a", {"crash": True})

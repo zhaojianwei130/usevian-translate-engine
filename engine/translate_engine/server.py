@@ -64,13 +64,27 @@ class Jobs:
                 return "conflict"
             d = self.dir(job)
             (d / "job.json").write_text(json.dumps(body), "utf-8")
-            self.deadline = time.monotonic() + body.get("timeout_ms", 900_000) / 1000
+            seconds = body.get("timeout_ms", 900_000) / 1000
+            self.deadline = time.monotonic() + seconds
             self.process = subprocess.Popen(
                 [sys.executable, "-m", "translate_engine.worker", str(d)],
                 stdin=subprocess.DEVNULL,
                 start_new_session=True,
             )
+            # 宿主不来查询（比如卡在发结果回调）时也要到点停下，不能靠查询顺带检查时限
+            timer = threading.Timer(seconds, self._expire, (self.process,))
+            timer.daemon = True
+            timer.start()
             return None
+
+    def _expire(self, process: subprocess.Popen) -> None:
+        with self.lock:
+            if self.process is process and self.busy():
+                self._timeout()
+
+    def _timeout(self) -> None:
+        self._kill()
+        _write(self.dir(self.current) / "result.json", _failed("timeout", True))
 
     def _kill(self) -> None:
         if self.busy():
@@ -88,8 +102,7 @@ class Jobs:
             if self.busy():
                 if time.monotonic() < self.deadline:
                     return {"state": "running", **_read(d / "progress.json", {})}
-                self._kill()
-                _write(d / "result.json", _failed("timeout", True))
+                self._timeout()
             result = _read(d / "result.json", None)
             if result is None:  # 进程被系统杀掉或原生代码崩溃，来不及写结果
                 code = self.process.returncode

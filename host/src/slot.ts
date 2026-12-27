@@ -284,6 +284,8 @@ export class EngineSlot {
       }
       case "execute": {
         if (await this.cancelled(state, "process")) return this.go(state, "clean");
+        // 进度回调最多要等几秒，回来时可能已经过了时限，过了就不再开始
+        if (this.overdue(state)) return this.fail(state, "timeout", "作业超过时限");
         const body = {
           ...withoutSecrets(job),
           timeout_ms: Math.max(minTimeout, Math.floor(state.deadline - Date.now())),
@@ -292,7 +294,7 @@ export class EngineSlot {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(30 * second),
+          signal: this.within(state, 30 * second),
         });
         await response.body?.cancel();
         // 409：上次已经开始了，只是没来得及存下来
@@ -354,7 +356,12 @@ export class EngineSlot {
   }
 
   private async poll(state: State, job: Job, path: string): Promise<number> {
-    const response = await this.ask(path, { signal: AbortSignal.timeout(10 * second) });
+    const response = await this.ask(path, { signal: this.within(state, 10 * second) });
+    // 查询本身也要时间：回答到的时候过了时限，即使容器说做完了也按超时算
+    if (this.overdue(state)) {
+      await response.body?.cancel();
+      return this.fail(state, "timeout", "作业超过时限");
+    }
     if (response.status === 404) {
       await response.body?.cancel();
       return this.fail(state, "internal", "容器里没有这个作业");
@@ -402,6 +409,8 @@ export class EngineSlot {
 
   private async report(state: State): Promise<number> {
     const { event, payload } = state.report!;
+    // 失败时先停掉容器里的作业进程。结果回调连重试可能要几分钟，不能让它一直占着计算和磁盘
+    if (event === "failed" && state.attempts === 0) await this.halt(state);
     const status = await callback(this.env, state, event, payload);
     if (status === 401) {
       log("error", { ...this.tag(state), code: "callback_unauthorized" });
@@ -414,15 +423,30 @@ export class EngineSlot {
   private async clean(state: State): Promise<number> {
     if (this.container.running) {
       // 销毁实例会连同磁盘一起丢掉，先删一次是为了销毁不成时也不留文件
-      await this.ask(`/jobs/${state.job_id}`, {
-        method: "DELETE",
-        signal: AbortSignal.timeout(10 * second),
-      })
-        .then((response) => response.body?.cancel())
-        .catch(() => {});
+      await this.halt(state);
       await this.container.destroy();
     }
     return 0;
+  }
+
+  /** 让容器停止作业并删掉文件。没回答也不要紧：后面还会销毁整个容器。 */
+  private async halt(state: State): Promise<void> {
+    if (!this.container.running) return;
+    await this.ask(`/jobs/${state.job_id}`, {
+      method: "DELETE",
+      signal: AbortSignal.timeout(10 * second),
+    })
+      .then((response) => response.body?.cancel())
+      .catch(() => {});
+  }
+
+  private overdue(state: State): boolean {
+    return Date.now() >= state.deadline;
+  }
+
+  /** 访问容器的时限：不超过 limit，也不超过作业剩下的时间。 */
+  private within(state: State, limit: number): AbortSignal {
+    return AbortSignal.timeout(Math.max(1, Math.min(limit, state.deadline - Date.now())));
   }
 
   /** 容器收完了才清空状态，清空之后这个对象才会接下一个作业。 */
