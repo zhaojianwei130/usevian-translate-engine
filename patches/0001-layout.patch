@@ -1,12 +1,13 @@
 diff --git a/pyproject.toml b/pyproject.toml
-index b6e1877..906b6ba 100644
+index b6e1877..5bcd6cb 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,7 @@
  [project]
  name = "BabelDOC"
 -version = "0.8.2"
-+version = "0.8.2+usevian.3"
++# Usevian 于 2026-12-28 修改。usevian: 数值切段有变，区分旧轮子。
++version = "0.8.2+usevian.4"
  description = "Yet Another Document Translator"
  license = "AGPL-3.0"
  readme = "README.md"

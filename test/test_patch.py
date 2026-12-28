@@ -1,4 +1,4 @@
-"""上游补丁（patches/）修的八处。没装打过补丁的 BabelDOC 时整个文件跳过，不冒充通过。"""
+"""上游补丁（patches/）的回归测试。没装打过补丁的 BabelDOC 时整个文件跳过，不冒充通过。"""
 
 import re
 from importlib.metadata import version
@@ -251,3 +251,129 @@ def test_译文字体跟随原文_无衬线的排成黑体_衬线的仍是宋体
     assert {f: "Serif" if "Serif" in n else "Sans" for f, n in used.items()} == {
         f: kind for f, (_, kind) in fonts.items()
     }, used
+
+
+@pytest.fixture(scope="module")
+def 数值样本(tmp_path_factory):
+    from translate_engine import upstream
+
+    d = tmp_path_factory.mktemp("numbers")
+    path = d / "numbers.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page()
+        # 嵌入字形轮廓，让低矮的标点和数字在回退行里得到不同高度的可见框。
+        for name, font in (("body", "helv"), ("mark", "tiro")):
+            page.insert_font(fontname=name, fontbuffer=pymupdf.Font(font).buffer)
+
+        def write_parts(x, y, *parts):
+            for i, part in enumerate(parts):
+                font = "mark" if i % 2 else "body"
+                page.insert_text((x, y), part, fontname=font, fontsize=12)
+                x += pymupdf.get_text_length(part, "tiro" if i % 2 else "helv", 12)
+
+        write_parts(60, 70, "Total 400", ",", "000 USD")
+        write_parts(60, 115, "Call 800", "-", "772", "-", "1213")
+        write_parts(60, 160, "Depth 36", ".", "75 mm")
+        write_parts(60, 205, "Rate 12", ".", "5", "%")
+        write_parts(60, 250, "Price ", "$", "37", ",", "500")
+        write_parts(60, 295, "Fee 120", "£")
+        write_parts(60, 350, "531")
+        write_parts(190, 350, "246")
+        page.draw_line((150, 325), (150, 365))
+        write_parts(60, 400, "7.")
+        write_parts(125, 400, "Inspect the valve")
+        write_parts(60, 450, "915")
+        write_parts(125, 450, ".................")
+        write_parts(300, 450, "81")
+        write_parts(60, 500, "Read x")
+        page.insert_text((97, 504), "2", fontsize=7, fontname="body")
+        write_parts(102, 500, " before testing.")
+        doc.save(path)
+
+    # 只测没有正文识别框覆盖的区域，避免模型把整行罩住而掩盖回退分段错误。
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(upstream, "_snap", lambda page, result: setattr(result, "boxes", []))
+        _, out = run_job(d, path, "extract")
+        yield d, path, load(out / "segments.json")
+
+
+@pytest.mark.parametrize("number", ["400,000", "800-772-1213", "36.75", "12.5%", "$37,500", "120£"])
+def test_数值的标点和单位不能另起一段(数值样本, number):
+    segments = 数值样本[2]["segments"]
+    assert sum(number in s["source"] for s in segments) == 1
+
+
+def test_数值不能跨格跨编号或吞掉点线和下标(数值样本):
+    sources = [s["source"] for s in 数值样本[2]["segments"]]
+    assert {"531", "246", "Inspect the valve", "915", "81"} <= set(sources)
+    assert any(s.startswith("7") and "Inspect" not in s for s in sources)
+    assert any(re.fullmatch(r"[. ]{3,}", s) for s in sources)
+    assert any("Read" in s and re.search(r"\{v\d+\}", s) for s in sources)
+
+
+def test_数值两遍切段相同且两条译文各回原位(数值样本):
+    d, path, data = 数值样本
+    items = {}
+    for number, text in [("400,000", "金额 400,000"), ("800-772-1213", "电话 800-772-1213")]:
+        [segment] = [s for s in data["segments"] if number in s["source"]]
+        items[segment["id"]] = text
+    _, out = run_job(d, path, "render", None, data, items)
+    status = {i["id"]: i["status"] for i in load(out / "layout.json")["items"]}
+    assert all(status[i] == "translated" for i in items)
+    with pymupdf.open(out / "mono.pdf") as doc:
+        for y, number in [(70, "400,000"), (115, "800-772-1213")]:
+            assert number in doc[0].get_text(clip=(50, y - 20, 250, y + 10))
+
+
+def test_数值紧随圆点时千分位前的数字也要交给翻译(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import numpy as np
+    from translate_engine import upstream
+
+    # 强制在同一正文框里，单独验证公式识别，避免回退行分错掩盖原因。
+    def text_boxes(page, result):
+        result.names = ["plain text"]
+        result.boxes = [
+            SimpleNamespace(xyxy=[40, y - 25, 400, y + 10], conf=np.float32(1), cls=0)
+            for y in (70, 120)
+        ]
+
+    path = tmp_path / "bullet.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page()
+        page.insert_font(fontname="body", fontbuffer=pymupdf.Font("helv").buffer)
+        page.insert_text((60, 70), "•  768,700 USD for joint returns", fontname="body", fontsize=12)
+        # 方括号里的逗号属于表达式，不能随圆点后的金额一起解开。
+        page.insert_text((60, 120), "Check x+[32,200] first", fontname="body", fontsize=12)
+        doc.save(path)
+    monkeypatch.setattr(upstream, "_snap", text_boxes)
+    _, out = run_job(tmp_path, path, "extract")
+    segments = load(out / "segments.json")["segments"]
+    [item] = [s for s in segments if "joint" in s["source"]]
+    assert item["skip"] is None
+    assert "768,700 USD" in item["source"]
+    assert re.search(r"\{v\d+\}", item["source"])  # 圆点本身仍按原字形保留
+    [formula] = [s["source"] for s in segments if "Check" in s["source"]]
+    assert re.search(r"\{v\d+\}", formula)
+    assert "32,200" not in formula
+
+
+def test_数值间的竖线即使很近也要挡住合并(tmp_path, monkeypatch):
+    from translate_engine import upstream
+
+    path = tmp_path / "cells.pdf"
+    with pymupdf.open() as doc:
+        page = doc.new_page()
+        page.insert_font(fontname="body", fontbuffer=pymupdf.Font("helv").buffer)
+        page.insert_text((60, 70), "Row 42.", fontname="body", fontsize=12)
+        x = 60 + pymupdf.get_text_length("Row 42.", "helv", 12)
+        page.draw_line((x + 0.3, 52), (x + 0.3, 76), width=0.2)
+        page.insert_text((x + 0.6, 70), "85", fontname="body", fontsize=12)
+        doc.save(path)
+    monkeypatch.setattr(upstream, "_snap", lambda page, result: setattr(result, "boxes", []))
+    _, out = run_job(tmp_path, path, "extract")
+    sources = [s["source"] for s in load(out / "segments.json")["segments"]]
+    assert any("42" in s for s in sources)
+    assert any("85" in s for s in sources)
+    assert all("42" not in s or "85" not in s for s in sources)
