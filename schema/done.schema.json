@@ -209,6 +209,13 @@
           "type": "integer",
           "minimum": 0
         },
+        "unreadable_pages": {
+          "description": "有些字看得见、取不出文字的页号，升序、不重复。旧版引擎不报，没有这一项按不知道处理",
+          "type": "array",
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1, "maximum": 500 }
+        },
         "from_word": {
           "description": "文件属性写明由 Word 或 WPS 文字导出。旧版引擎不报，没有这一项按不知道处理",
           "type": "boolean"
