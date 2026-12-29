@@ -22,6 +22,7 @@
           },
           "scanned_pages": 0,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 469,
           "from_word": false
         }
@@ -133,6 +134,7 @@
           },
           "scanned_pages": 0,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 222,
           "from_word": false
         }
@@ -207,6 +209,7 @@
           },
           "scanned_pages": 0,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 237,
           "from_word": false
         }
@@ -401,6 +404,7 @@
           },
           "scanned_pages": 0,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 1968,
           "from_word": false
         }
@@ -603,6 +607,7 @@
           },
           "scanned_pages": 0,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 845,
           "from_word": false
         }
@@ -737,6 +742,7 @@
           },
           "scanned_pages": 0,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 95,
           "from_word": false
         }
@@ -803,6 +809,7 @@
           },
           "scanned_pages": 1,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 0,
           "from_word": false
         }
@@ -838,6 +845,7 @@
           },
           "scanned_pages": 0,
           "layered_pages": 0,
+          "unreadable_pages": [],
           "char_count": 46,
           "from_word": false
         }
