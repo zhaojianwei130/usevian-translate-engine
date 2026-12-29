@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+import time
+from bisect import bisect_left
 from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
@@ -18,6 +20,29 @@ SCAN_MIN_IMAGE_AREA = 0.5
 # 扫描页超过这个比例，整份按扫描件处理
 SCAN_MIN_PAGES = 0.8
 MAX_PAGES = 500
+
+# 探查总时限 180 秒，读不出文字的提示只占其中 60 秒，给原有检查留出时间。
+_UNREADABLE_SECONDS = 60
+# 整页正文转曲通常几千条路径，工程图和地图可能几十万条，避免一次性构造全部路径对象。
+_MAX_PATHS = 50_000
+
+# 34 份样本各看前 40 页：缺映射的 Arial 一页有 617 个，零星图标不报。
+# CMEX10 的括号、求和号每页也有 1 到 27 个，不能只靠数量排除数学符号。
+_UNKNOWN = 0xFFFD
+_MIN_UNMAPPED = 10
+_MATH_FONT = re.compile(r"^(?:[A-Z]{6}\+)?(?:CMEX|CMSY|CMMI|MSAM|MSBM)", re.I)
+
+# 同批样本里，转曲正文有 89 个、43 种，标志里的字有 104 个、92 种。
+# 地图、箭头和小图标各不超过 9 个。还要看形状种数，以免误报整排相同的标记。
+_MIN_OUTLINES = 20
+_MIN_SHAPES = 10
+_MIN_HEIGHT, _MAX_HEIGHT = 4, 40
+_MIN_WIDTH, _MAX_ASPECT = 1, 1.6
+_MIN_SEGMENTS = 6
+_MIN_OVERLAP = 0.5
+_MIN_HEIGHT_RATIO, _MAX_HEIGHT_RATIO = 0.4, 2.5
+_MAX_GAP_HEIGHTS = 1
+_MIN_ADVANCE = 0.3
 
 # 文字处理软件导出时写进文件属性的名字：Word 各平台、Acrobat 的 Word 插件、WPS、LibreOffice。
 # 单独一个 Word 是 macOS 版 Word 的写法，要整个相等，免得认进 WordPress 之类。
@@ -163,7 +188,7 @@ def _image_covers(page, images, big):
     return covers
 
 
-def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
+def has_hidden_layer(page: pymupdf.Page, chars: int, *, bboxlog=None) -> bool:
     """大图盖住页面，文字都看不见：别的软件识别过的扫描页。
 
     看不见有两种做法：文字画成不可见，或者先写文字再用图盖住。按普通页排版的话，
@@ -175,7 +200,9 @@ def has_hidden_layer(page: pymupdf.Page, chars: int) -> bool:
     """
     if chars < SCAN_MAX_CHARS:
         return False
-    images = [(n, box) for n, (kind, box) in enumerate(page.get_bboxlog()) if kind == "fill-image"]
+    if bboxlog is None:
+        bboxlog = page.get_bboxlog()
+    images = [(n, box) for n, (kind, box) in enumerate(bboxlog) if kind == "fill-image"]
     big = [_is_page_sized(page, box) for _, box in images]
     if not any(big):
         return False
@@ -223,20 +250,169 @@ def is_from_word(metadata: dict) -> bool:
     return any(_WORD.search((metadata.get(k) or "").strip()) for k in ("creator", "producer"))
 
 
+def _is_math_font(name: str) -> bool:
+    return bool(_MATH_FONT.match(name))
+
+
+def _inside(box, bounds) -> bool:
+    # 同隐藏层判断，按中心点看是否落在未旋转的裁剪框内。
+    x0, y0, x1, y1 = box
+    return bounds.x0 <= (x0 + x1) / 2 < bounds.x1 and bounds.y0 <= (y0 + y1) / 2 < bounds.y1
+
+
+def _check_time(deadline: float) -> None:
+    if time.monotonic() >= deadline:
+        raise TimeoutError
+
+
+def _has_unmapped(page, bounds, deadline) -> bool:
+    # 默认取字会用字形编号顶替未知字，甚至可能碰巧是空白，不能拿 char_count 初筛。
+    flags = pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_CID_FOR_UNKNOWN_UNICODE
+    if page.get_text(flags=flags).count(chr(_UNKNOWN)) < _MIN_UNMAPPED:
+        return False
+    _check_time(deadline)
+    count = 0
+    for span in page.get_texttrace():
+        _check_time(deadline)
+        if span["type"] == 3 or span["opacity"] <= 0 or _is_math_font(span["font"]):
+            continue
+        for char in span["chars"]:
+            # 只认替换字符，私用区里的图标不算。
+            if char[0] == _UNKNOWN and _inside(char[3], bounds):
+                count += 1
+                if count >= _MIN_UNMAPPED:
+                    return True
+    return False
+
+
+def _glyph_size(width, height) -> bool:
+    return _MIN_HEIGHT <= height <= _MAX_HEIGHT and _MIN_WIDTH <= width <= _MAX_ASPECT * height
+
+
+def _enough_in_rows(glyphs, deadline) -> bool:
+    # 密集的重复标记即使全部成行也不够十种，直接跳过配对。
+    if len(glyphs) < _MIN_OUTLINES or len({shape for _, shape in glyphs}) < _MIN_SHAPES:
+        return False
+    # 同一个字左右都可能有邻居。按下标去重，形状也只统计确实成行的字。
+    glyphs.sort(key=lambda item: item[0].x0)
+    lefts = [box.x0 for box, _ in glyphs]
+    matched, shapes = set(), set()
+    for i, (a, shape) in enumerate(glyphs):
+        # 密集图形的配对可能耗尽整份预算，不能等到换页才停。
+        _check_time(deadline)
+        start = bisect_left(lefts, a.x0 + a.width * _MIN_ADVANCE, i + 1)
+        # 下一个字可能更高，用允许的最大高度推算最远距离，不能在第一个矮字处停。
+        limit = a.x1 + min(_MAX_HEIGHT, a.height * _MAX_HEIGHT_RATIO) * _MAX_GAP_HEIGHTS
+        for j in range(start, len(glyphs)):
+            b, other = glyphs[j]
+            if b.x0 > limit:
+                break
+            if not _MIN_HEIGHT_RATIO <= b.height / a.height <= _MAX_HEIGHT_RATIO:
+                continue
+            if b.x0 - a.x1 > _MAX_GAP_HEIGHTS * max(a.height, b.height):
+                continue
+            overlap = min(a.y1, b.y1) - max(a.y0, b.y0)
+            if overlap <= _MIN_OVERLAP * min(a.height, b.height):
+                continue
+            matched.update((i, j))
+            shapes.update((shape, other))
+            if len(matched) >= _MIN_OUTLINES and len(shapes) >= _MIN_SHAPES:
+                return True
+    return False
+
+
+def _has_outlines(page, bboxlog, bounds, back, deadline) -> bool:
+    # 只认逐字转曲。整行合成一条路径、特大号标题和只有几个字的转曲会漏掉。
+    rotation = page.rotation
+    sideways = rotation in (90, 270)
+    count = 0
+    for kind, box in bboxlog:
+        if kind != "fill-path":
+            continue
+        width, height = box[2] - box[0], box[3] - box[1]
+        if sideways:
+            width, height = height, width
+        if _glyph_size(width, height) and _inside(box, bounds):
+            count += 1
+            if count >= _MIN_OUTLINES:
+                break
+    else:
+        return False
+
+    # 只有外框足够多才取路径。用紧凑格式，避免为每段的控制点都构造对象。
+    _check_time(deadline)
+    display = ~back
+    glyphs = []
+    for path in page.get_cdrawings():
+        _check_time(deadline)
+        if path["type"] not in ("f", "fs") or path["fill_opacity"] <= 0:
+            continue
+        segments = len(path["items"])
+        if segments < _MIN_SEGMENTS or not _inside(path["rect"], bounds):
+            continue
+        box = pymupdf.Rect(path["rect"])
+        if rotation:
+            box = box * display
+        if _glyph_size(box.width, box.height):
+            glyphs.append((box, (round(box.width, 1), round(box.height, 1), segments)))
+    return _enough_in_rows(glyphs, deadline)
+
+
+def _is_unreadable(page, bboxlog, deadline) -> bool:
+    if bboxlog is None:
+        bboxlog = page.get_bboxlog()
+    if len(bboxlog) > _MAX_PATHS:
+        paths = 0
+        for kind, _ in bboxlog:
+            if kind in ("fill-path", "stroke-path"):
+                paths += 1
+                if paths > _MAX_PATHS:
+                    raise OverflowError
+
+    _check_time(deadline)
+    back = derotation(page)
+    bounds = page.rect * back
+    has_text = any(kind in ("fill-text", "stroke-text") for kind, _ in bboxlog)
+    if has_text and _has_unmapped(page, bounds, deadline):
+        return True
+    _check_time(deadline)
+    return _has_outlines(page, bboxlog, bounds, back, deadline)
+
+
 def probe(path: str | Path) -> dict:
     """契约里 done.probe 的内容。"""
     with open_pdf(path) as doc:
         scanned = layered = total = 0
+        unreadable: list[int] | None = []
+        remaining = _UNREADABLE_SECONDS
         try:
             for page in doc:
                 n = len("".join(page.get_text().split()))
                 total += n
-                scanned += _is_scanned(page, n)
-                layered += has_hidden_layer(page, n)
+                if _is_scanned(page, n):
+                    scanned += 1
+                    continue
+                # 字少时隐藏层检查不取外框，这时取外框的耗时和异常都只算在提示里。
+                bboxlog = page.get_bboxlog() if n >= SCAN_MAX_CHARS else None
+                if has_hidden_layer(page, n, bboxlog=bboxlog):
+                    layered += 1
+                    continue
+                if unreadable is None:
+                    continue
+                try:
+                    deadline = time.monotonic() + remaining
+                    if _is_unreadable(page, bboxlog, deadline):
+                        unreadable.append(page.number + 1)
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        unreadable = None
+                except Exception:
+                    # 缺字段表示不知道，不能把部分页号或空列表当成整份的检查结果。
+                    unreadable = None
         except Exception as e:
             raise EngineError("corrupted", type(e).__name__) from None
         p = doc.permissions
-        return {
+        result = {
             "page_count": doc.page_count,
             "encrypted": bool(doc.metadata.get("encryption")),
             "permissions": {
@@ -248,6 +424,9 @@ def probe(path: str | Path) -> dict:
             "char_count": total,
             "from_word": is_from_word(doc.metadata),
         }
+        if unreadable is not None:
+            result["unreadable_pages"] = unreadable
+        return result
 
 
 def chunk_ranges(page_count: int, chunk_pages: int) -> list[tuple[int, int]]:
