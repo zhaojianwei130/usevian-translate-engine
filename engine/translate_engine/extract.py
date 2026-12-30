@@ -8,7 +8,7 @@ from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
-from . import level, upstream
+from . import actualtext, level, upstream
 from .contract import MAX_JSON_BYTES, MAX_SEGMENTS, clean, signature
 from .model import EngineError, Region, Segment
 from .pdf import chunk_ranges, open_pdf, write_chunk
@@ -79,6 +79,7 @@ def extract(
     """最后一项是底图转正过的页（1 起算）原来顺时针歪了多少度。"""
     with open_pdf(pdf) as doc:
         total = doc.page_count
+        changes = actualtext.prepare(doc)
     chunks = chunk_ranges(total, parse["chunk_pages"])
     segments: list[Segment] = []
     regions: list[Region] = []
@@ -88,7 +89,7 @@ def extract(
         d = work / f"extract-{n}"
         d.mkdir(parents=True)
         part = d / "part.pdf"
-        turned = write_chunk(pdf, first, last, part)
+        turned = write_chunk(pdf, first, last, part, changes=changes)
         if parse["ocr_mode"] == "on":
             skews |= {first + i: v for i, v in level.straighten(part).items() if v}
         result = upstream.run_chunk(

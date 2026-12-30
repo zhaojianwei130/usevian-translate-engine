@@ -18,3 +18,4 @@ Copyright (C) 2026 Usevian
 schema/ 目录由 Usevian 编写，按 MIT 许可发布，见 schema/LICENSE。
 
 我方新增的内容（2026-12-22）：作业服务、分块与合并、按位置回填译文并逐段核对、宿主 Worker。
+我方新增的内容（2026-12-31，引擎 0.4.8）：按单字 ActualText 标注纠正工作副本的字体映射。沿用 BabelDOC 0.8.2+usevian.4。

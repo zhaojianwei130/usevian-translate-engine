@@ -12,6 +12,7 @@ from typing import NamedTuple
 import pymupdf
 from pymupdf import mupdf
 
+from . import actualtext
 from .model import EngineError
 
 # 一页的可见文字少于这个数、同时有大图盖住页面，就当作扫描页。
@@ -491,13 +492,23 @@ def _turn(doc: pymupdf.Document, n: int) -> Turned:
     return Turned(rotation, media)
 
 
-def write_chunk(src: str | Path, first: int, last: int, out: str | Path) -> dict[int, Turned]:
+def write_chunk(
+    src: str | Path, first: int, last: int, out: str | Path, *, changes: dict[int, bytes] | None = None,
+) -> dict[int, Turned]:
     """取出一块。切段会受同一文件里其他页影响，所以两遍都必须用这个函数得到的同一块。
 
     靠旋转属性才显示成正的页，上游会当成竖排而整页不翻，所以先摆正。返回摆正过的页（原页号）。
     """
     turned = {}
     with open_pdf(src) as doc, pymupdf.open() as part:
+        if changes is None:
+            changes = actualtext.prepare(doc)
+        if changes:
+            try:
+                actualtext.apply(doc, changes)
+            except Exception:
+                # 改到一半失败时丢弃整个内存副本，不能让前几个字体的改动漏进块里。
+                return write_chunk(src, first, last, out, changes={})
         part.insert_pdf(doc, from_page=first - 1, to_page=last - 1)
         for n in range(part.page_count):
             if part[n].rotation and _is_upright(part[n]):

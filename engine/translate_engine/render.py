@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy
 import pymupdf
 
-from . import covers, level, upstream
+from . import actualtext, covers, level, upstream
 from .contract import signature
 from .extract import read_chunk
 from .model import EngineError, OutputPage, Placed, Region, Segment
@@ -174,6 +174,8 @@ def render(
     shown: list[OutputPage] = []
     todo = [(n, a, b) for n, (a, b) in enumerate(chunks) if wanted & set(range(a, b + 1))]
     total, done = sum(b - a + 1 for _, a, b in todo), 0
+    with open_pdf(pdf) as doc:
+        changes = actualtext.prepare(doc)
     for n, first, last in todo:
         mine = [s for s in segments if s.chunk == n]
         groups, plan = _groups(mine), None
@@ -181,7 +183,7 @@ def render(
             d = work / f"render-{n}-{attempt}"
             d.mkdir(parents=True)
             part = d / "part.pdf"
-            write_chunk(pdf, first, last, part)
+            write_chunk(pdf, first, last, part, changes=changes)
             if parse["ocr_mode"] == "on":
                 level.straighten(part)
             result = upstream.run_chunk(
@@ -223,6 +225,12 @@ def render(
         for name in opts["outputs"]:
             kept = work / f"{name}-{n}.pdf"
             if name == "dual":
+                # 双语版的原文页要保留原文件的字体和复制行为，仍按原流程摆正。
+                if changes:
+                    part = d / "original.pdf"
+                    write_chunk(pdf, first, last, part, changes={})
+                    if parse["ocr_mode"] == "on":
+                        level.straighten(part)
                 make_dual(
                     part,
                     result.mono,
